@@ -667,3 +667,9 @@ body.interna .legenda-obrig { display: block; margin: -8px 0 0; text-align: cent
 .hero-info b { font-size: 24px; line-height: 1.15; letter-spacing: .01em; }
 .hero-info small { margin-top: 6px; font-size: 13px; line-height: 1.5; letter-spacing: .03em; opacity: .9; }
 @media (max-width: 900px) { .hero-texto { white-space: normal; font-size: 16px; } }
+
+/* Subtítulo e frase de reservas com a mesma largura, cada um em uma linha (telas largas) */
+@media (min-width: 901px) {
+  .hero-sub { white-space: nowrap; font-size: min(3.4vw, 43.5px); line-height: 1.1; }
+  .hero-texto { white-space: nowrap; font-size: min(1.45vw, 17px); }
+}

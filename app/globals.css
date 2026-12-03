@@ -352,8 +352,9 @@ body.dark .preco-card.gratis b { color: var(--fck-dark-accent, #8cdaa7); }
   .acesso-cartao .cpf-linha { grid-template-columns: minmax(0, 1fr); }
   .bloco { padding: 20px 16px; }
 }
-.verificar-destaque { padding: 22px 24px; border-radius: 16px; border-width: 2px; border-color: var(--verde); }
-.verificar-destaque .ico { font-size: 34px; }
-.verificar-destaque strong { font: 800 24px/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--verde); }
-body.dark .verificar-destaque strong { color: var(--fck-dark-accent, #8cdaa7); }
-.verificar-destaque div span { font-size: 14px; }
+.verificar-destaque { padding: 14px 18px; border-radius: 14px; border: 1px solid var(--ok-borda); gap: 12px; }
+.verificar-destaque .ico { font-size: 24px; }
+.verificar-destaque strong { font: 800 18px/1.15 "Barlow Condensed", sans-serif; letter-spacing: .02em; text-transform: uppercase; color: var(--text); }
+.verificar-destaque div span { font-size: 13px; }
+.verificar-destaque i { font-size: 18px; }
+.acesso-cartao { box-shadow: 0 28px 56px -24px rgba(15,37,96,.8), 0 0 0 4px rgba(26,58,138,.12); }

@@ -538,3 +538,14 @@ body.interna .titulo.marcado { background: transparent; }
 body.interna .titulo.marcado b { color: var(--verde); }
 body.interna .titulo small { display: inline; margin-left: 8px; }
 body.interna .selecao .aba.ativa { background: var(--verde); border-color: var(--verde); color: #fff; }
+
+/* Conferência dos atletas marcados, separada por ranking */
+body.interna .conferencia { border: 2px solid var(--vermelho); border-radius: 14px; background: var(--surface); padding: 16px 18px; display: grid; gap: 12px; }
+body.interna .conferencia > h3 { margin: 0; font: 800 clamp(22px, 3.2vw, 28px)/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--vermelho); }
+body.interna .conferencia > p { margin: -6px 0 0; font-size: 14px; color: var(--muted); text-transform: none; }
+body.interna .conf-grupo h4 { margin: 0 0 6px; padding: 6px 12px; border-radius: 8px; background: var(--vermelho); color: #fff; font: 800 18px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; display: flex; gap: 8px; align-items: center; }
+body.interna .conf-grupo h4 span { background: #fff; color: var(--vermelho); border-radius: 99px; padding: 1px 9px; font: 800 12px Barlow, sans-serif; }
+body.interna .conf-grupo ul { list-style: none; margin: 0; padding: 0; }
+body.interna .conf-grupo li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 8px 4px; border-top: 1px solid var(--line); text-transform: none; }
+body.interna .conf-grupo li:first-child { border-top: 0; }
+body.interna .conf-grupo li small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; }

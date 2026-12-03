@@ -168,16 +168,26 @@ function SelecaoCampeoes({ linhas, setLinhas, bloqueado, clubePadrao, ocupadoPor
         })}
       </div>
       {selecionados.length > 0 && (
-        <div className="escolhidos">
-          <b>Troféus selecionados ({selecionados.length})</b>
-          <ul>
-            {selecionados.map((c) => (
-              <li key={c.id}>
-                <span><b>{c.name}</b> · {rotuloDivisao(c.div)} · {c.mod}</span>
-                {!bloqueado && <button type="button" className="link" onClick={() => alternar(c)}>Remover</button>}
-              </li>
-            ))}
-          </ul>
+        <div className="escolhidos conferencia">
+          <h3>Confira os atletas marcados ({selecionados.length} {selecionados.length === 1 ? "troféu" : "troféus"})</h3>
+          <p>Veja se todos os que estarão presentes estão aqui, separados por ranking.</p>
+          {DIVISOES.map((d) => {
+            const lista = selecionados.filter((c) => c.div === d.chave).sort((x, y) => x.name.localeCompare(y.name, "pt-BR") || ordemMod(x.mod) - ordemMod(y.mod));
+            if (!lista.length) return null;
+            return (
+              <div className="conf-grupo" key={d.chave}>
+                <h4>{d.rotulo} <span>{lista.length}</span></h4>
+                <ul>
+                  {lista.map((c) => (
+                    <li key={c.id}>
+                      <span><b>{c.name}</b> · {c.mod}<small>{c.cat}</small></span>
+                      {!bloqueado && <button type="button" className="link" onClick={() => alternar(c)}>Remover</button>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

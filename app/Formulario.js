@@ -368,18 +368,6 @@ export default function Formulario() {
               </ol>
             </section>
 
-            <section className="bloco" aria-labelledby="valores">
-              <h2 id="valores">Valores por pessoa</h2>
-              <div className="precos">
-                {FAIXAS.map((x) => (
-                  <div key={x.chave} className={`preco-card ${x.preco ? "" : "gratis"}`}>
-                    <small>{x.rotulo}</small>
-                    <b>{x.preco ? brl(x.preco) : "Gratuito"}</b>
-                  </div>
-                ))}
-              </div>
-            </section>
-
             <section className="bloco trofeu-historia" aria-labelledby="titulo-trofeu">
               <h2 id="titulo-trofeu">Troféu Durci Nascimento Mérito Esportivo</h2>
               <p className="homenageados">

@@ -371,8 +371,8 @@ export default function Formulario() {
             <a className="verificar-card verificar-destaque" href="/verificar">
               <span className="ico" aria-hidden="true">🔎</span>
               <div>
-                <strong>Verificar reserva de atleta campeão</strong>
-                <span>Consulta pública, sem CPF: veja se o professor já fez a reserva do campeão do seu clube.</span>
+                <strong>Verificar reserva de atleta campeão do ranking</strong>
+                <span>Ou reserva já realizada. Consulta pública, sem CPF.</span>
               </div>
               <i aria-hidden="true">→</i>
             </a>

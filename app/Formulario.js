@@ -509,6 +509,7 @@ export default function Formulario({ encerradoInicial = false }) {
     setErro("");
     if (f.responsavel_nome.trim().length < 3) return setErro("Informe o nome completo do responsável.");
     if (soDigitos(f.responsavel_telefone).length < 10) return setErro("Informe o telefone/WhatsApp com DDD.");
+    if (!reserva && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.responsavel_email.trim())) return setErro("Informe um e-mail válido do responsável pela reserva.");
     if (!f.associacao.trim()) return setErro("Informe a associação.");
     if (pessoas < 1) return setErro("Escolha a quantidade de pessoas da reserva.");
     if (linhas.some((l) => !l.id)) return setErro("Há premiado sem campeão escolhido. Escolha o campeão ou remova a linha.");
@@ -793,12 +794,12 @@ export default function Formulario({ encerradoInicial = false }) {
             <input id="cpf-fixo" type="text" value={formatarCpf(cpf)} disabled />
           </div>
           <div className="campo">
-            <label htmlFor="tel">Telefone / WhatsApp</label>
-            <input id="tel" type="tel" autoComplete="tel" placeholder="(47) 99999-9999" value={f.responsavel_telefone} onChange={set("responsavel_telefone")} disabled={bloqueado} />
+            <label htmlFor="tel">Telefone / WhatsApp <span className="ajuda">(obrigatório)</span></label>
+            <input id="tel" type="tel" autoComplete="tel" placeholder="(47) 99999-9999" value={f.responsavel_telefone} onChange={set("responsavel_telefone")} disabled={bloqueado} required />
           </div>
           <div className="campo">
-            <label htmlFor="email">E-mail <span className="ajuda">(opcional)</span></label>
-            <input id="email" type="email" autoComplete="email" value={f.responsavel_email} onChange={set("responsavel_email")} disabled={bloqueado} />
+            <label htmlFor="email">E-mail <span className="ajuda">(obrigatório)</span></label>
+            <input id="email" type="email" autoComplete="email" value={f.responsavel_email} onChange={set("responsavel_email")} disabled={bloqueado} required />
           </div>
           <div className="campo" style={{ gridColumn: "1 / -1" }}>
             <label htmlFor="assoc">Clube / associação <span className="trava">🔒 preenchido pela FCK</span></label>

@@ -49,6 +49,7 @@ export async function POST(req) {
     const associacao = clubeDaAssociacao(professor.associacao);
     if (nome.length < 3) return erro("Informe o nome completo do responsável pela reserva.");
     if (soDigitos(telefone).length < 10) return erro("Informe um telefone/WhatsApp com DDD.");
+    if (!pedida && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erro("Informe um e-mail válido do responsável pela reserva.");
     if (!associacao) return erro("Informe a associação.");
     if (!d.aceite) return erro("Marque a confirmação sobre a retirada dos troféus.");
 

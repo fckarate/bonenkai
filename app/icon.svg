@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Federação Catarinense de Karatê">
+  <circle cx="60" cy="60" r="57" fill="#ffffff"/>
+  <circle cx="60" cy="60" r="52" fill="#c8102e"/>
+  <circle cx="60" cy="60" r="45" fill="none" stroke="#ffffff" stroke-width="2"/>
+  <text x="60" y="66" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="32" fill="#ffffff" letter-spacing="1">FCK</text>
+  <rect x="30" y="74" width="60" height="5" rx="1" fill="#111"/>
+  <path d="M60 30 l3 6 l6.5 1 l-4.7 4.4 l1.1 6.4 l-5.9-3.1 l-5.9 3.1 l1.1-6.4 l-4.7-4.4 l6.5-1 z" fill="#ffffff"/>
+  <rect x="44" y="83" width="32" height="4" rx="1" fill="#0b7a3b"/>
+</svg>

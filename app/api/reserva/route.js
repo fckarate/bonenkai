@@ -1,0 +1,107 @@
+import { soDigitos, cpfValido } from "@/lib/cpf";
+import { lerReserva, salvarReserva, salvarComprovante, todasReservas, apagar } from "@/lib/store";
+import { FAIXAS, MAX_POR_FAIXA, calcularTotal, prazoEncerrado, MSG_PRAZO } from "@/lib/evento";
+import { CAMPEAO_POR_ID, chavePessoa } from "@/lib/campeoes";
+import { publica } from "@/lib/publica";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const TIPOS = {
+  "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp",
+  "image/heic": "heic", "image/heif": "heif", "application/pdf": "pdf",
+};
+const MAX_BYTES = 3.5 * 1024 * 1024;
+const erro = (msg, status = 400) => Response.json({ erro: msg }, { status });
+const texto = (v, max = 200) => String(v ?? "").trim().slice(0, max);
+
+export async function POST(req) {
+  try {
+    if (prazoEncerrado()) return erro(MSG_PRAZO, 403);
+    const form = await req.formData();
+    let d;
+    try { d = JSON.parse(form.get("dados") || "{}"); } catch { return erro("Dados inválidos."); }
+    const arquivo = form.get("comprovante");
+
+    const cpf = soDigitos(d.cpf);
+    if (!cpfValido(cpf)) return erro("CPF inválido.");
+    const nome = texto(d.responsavel_nome);
+    const telefone = texto(d.responsavel_telefone, 40);
+    const email = texto(d.responsavel_email, 120);
+    const associacao = texto(d.associacao);
+    if (nome.length < 3) return erro("Informe o nome completo do responsável pela reserva.");
+    if (soDigitos(telefone).length < 10) return erro("Informe um telefone/WhatsApp com DDD.");
+    if (!associacao) return erro("Informe a associação.");
+    if (!d.aceite) return erro("Marque a confirmação sobre a retirada dos troféus.");
+
+    const qtd = {};
+    for (const f of FAIXAS) {
+      const n = Number(d[f.chave]);
+      if (!Number.isInteger(n) || n < 0 || n > MAX_POR_FAIXA) return erro(`Quantidade inválida em "${f.rotulo}".`);
+      qtd[f.chave] = n;
+    }
+    const pessoas = FAIXAS.reduce((s, f) => s + qtd[f.chave], 0);
+    if (pessoas < 1) return erro("A reserva precisa ter pelo menos 1 pessoa.");
+
+    const ids = Array.isArray(d.premiados) ? [...new Set(d.premiados.map(String))] : [];
+    const premiados = [];
+    for (const id of ids) {
+      const c = CAMPEAO_POR_ID[id];
+      if (!c) return erro("Um dos campeões selecionados não consta no ranking. Recarregue a página.");
+      premiados.push(c);
+    }
+    const pessoasPremiadas = new Set(premiados.map(chavePessoa).filter(Boolean)).size;
+    if (pessoasPremiadas > pessoas)
+      return erro(`Há ${pessoasPremiadas} atletas premiados, mas só ${pessoas} pessoa(s) na reserva. Aumente a quantidade de pessoas.`);
+
+    const atual = await lerReserva(cpf);
+    if (atual?.status === "confirmada")
+      return erro("Esta reserva já foi confirmada pela FCK. Para alterar, fale com a Federação.", 409);
+
+    const outras = (await todasReservas()).filter((r) => r.cpf !== cpf && r.status !== "cancelada");
+    for (const p of premiados) {
+      const dono = outras.find((r) => (r.premiados || []).some((x) => x.id === p.id));
+      if (dono)
+        return erro(`${p.name} (cód. ${p.code}) já foi incluído em outra reserva (${dono.associacao}). Fale com a FCK se houver engano.`, 409);
+    }
+
+    let comprovante = atual?.comprovante || null;
+    const temArquivo = arquivo && typeof arquivo === "object" && arquivo.size > 0;
+    if (temArquivo) {
+      const ext = TIPOS[arquivo.type];
+      if (!ext) return erro("O comprovante deve ser imagem (JPG, PNG, HEIC) ou PDF.");
+      if (arquivo.size > MAX_BYTES) return erro("O comprovante passa de 3,5 MB. Envie uma foto ou PDF menor.");
+      const id = await salvarComprovante(cpf, arquivo);
+      if (comprovante?.id) await apagar(comprovante.id);
+      comprovante = { id, nome: texto(arquivo.name, 120) || `comprovante.${ext}`, tipo: arquivo.type, enviado_em: new Date().toISOString() };
+    }
+    if (!comprovante) return erro("Anexe o comprovante de pagamento.");
+
+    const agora = new Date().toISOString();
+    const reserva = {
+      cpf,
+      protocolo: atual?.protocolo || `BNK-${cpf.slice(-4)}${Date.now().toString(36).slice(-4).toUpperCase()}`,
+      criado_em: atual?.criado_em || agora,
+      atualizado_em: agora,
+      responsavel_nome: nome,
+      responsavel_telefone: telefone,
+      responsavel_email: email,
+      associacao,
+      ...qtd,
+      pessoas,
+      valor_total: calcularTotal(qtd),
+      premiados,
+      pessoas_premiadas: pessoasPremiadas,
+      acompanhantes: pessoas - pessoasPremiadas,
+      comprovante,
+      status: "pendente",
+      obs_fck: atual?.obs_fck || "",
+      ip: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "",
+      user_agent: texto(req.headers.get("user-agent"), 300),
+    };
+    await salvarReserva(reserva);
+    return Response.json({ ok: true, reserva: publica(reserva) });
+  } catch (e) {
+    return erro("Não foi possível salvar agora. Tente de novo em instantes.", 500);
+  }
+}

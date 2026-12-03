@@ -1,0 +1,15 @@
+:root {
+  --fck-dark-bg: #13181e;
+  --fck-dark-surface: #1a2129;
+  --fck-dark-raised: #222e39;
+  --fck-dark-text: #f2f5f8;
+  --fck-dark-muted: #a9b6c2;
+  --fck-dark-border: #35424f;
+  --fck-dark-accent: #8cdaa7;
+  --fck-dark-accent-surface: #20362f;
+  --fck-dark-red: #ff6377;
+}
+
+:root[data-fck-theme="dark"] {
+  background: var(--fck-dark-bg);
+}

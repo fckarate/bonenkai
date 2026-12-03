@@ -1,0 +1,7 @@
+/* Seletores do premiado: ranking, modalidade e clube na mesma linha; campeão embaixo, largura total */
+.premiado .seletores { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.premiado .seletores .campo.campeao { grid-column: 1 / -1; }
+@media (max-width: 720px) {
+  .premiado .seletores { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .premiado .seletores .campo:nth-child(3) { grid-column: 1 / -1; }
+}

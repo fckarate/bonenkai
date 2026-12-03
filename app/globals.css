@@ -624,8 +624,8 @@ body.interna .legenda-obrig { display: block; margin: -8px 0 0; text-align: cent
 .resumo-reserva li span small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
 .resumo-reserva .qtd { font: 800 24px/1 "Barlow Condensed", sans-serif; text-align: center; }
 .resumo-reserva .sub { text-align: right; font-weight: 700; }
-.resumo-reserva li.total { border-top: 2px solid var(--text); font-weight: 800; }
-.resumo-reserva li.total .qtd { color: var(--verde); }
+.resumo-reserva li.soma { border-top: 2px solid var(--text); font-weight: 800; }
+.resumo-reserva li.soma .qtd { color: var(--verde); }
 .resumo-extra { margin: 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 600; }
 .fichas-compactas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
 .fichas-compactas .ficha { padding: 10px 12px; gap: 10px; }

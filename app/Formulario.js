@@ -737,7 +737,7 @@ export default function Formulario({ encerradoInicial = false }) {
                 </li>
               );
             })}
-            <li className="total">
+            <li className="soma">
               <span>Total</span>
               <b className="qtd">{salvo.pessoas}</b>
               <span className="sub">{brl(salvo.valor_total)}</span>

@@ -128,6 +128,7 @@ function SelecaoCampeoes({ linhas, setLinhas, bloqueado, clubePadrao, ocupadoPor
             <button key={d.chave} type="button" role="tab" aria-selected={divAtual === d.chave}
               className={divAtual === d.chave ? "aba ativa" : "aba"} onClick={() => setAba(d.chave)}>
               {d.rotulo}{n > 0 && <span className="aba-n">{n}</span>}
+              <small>{doClube.filter((c) => c.div === d.chave).length} títulos</small>
             </button>
           );
         })}
@@ -776,13 +777,15 @@ export default function Formulario() {
       </section>
 
       <section className="cartao campeoes">
-        <h2><span className="passo">3</span>Atletas campeões do ranking</h2>
-        <p className="subtitulo-etapa">Quem da reserva recebe o troféu.</p>
-        <div className="campeoes-chamada"><span aria-hidden="true">🏆</span><p><b>Não esqueça de indicar todos os campeões</b>, um a um, título por título.</p></div>
-        <p className="intro">
-          Escolha o ranking e marque cada título conquistado pelos atletas do seu clube que estarão presentes. Um atleta com mais de um título tem todos eles na mesma lista.
-          Os acompanhantes não precisam ser relacionados por nome.
-        </p>
+        <h2 className="titulo-campeoes"><span className="passo">3</span>Atletas campeões do ranking</h2>
+        <ol className="campeoes-passos">
+          <li><b>1.</b> Escolha o ranking.</li>
+          <li><b>2.</b> Marque os títulos de cada atleta.</li>
+        </ol>
+        <div className="campeoes-obs" role="note">
+          <span aria-hidden="true">⚠️</span>
+          <p><b>Marque somente os atletas que estarão presentes no Bonenkai.</b> Quem não vai comparecer não deve ser marcado.</p>
+        </div>
         <SelecaoCampeoes linhas={linhas} setLinhas={setLinhas} bloqueado={premiadosBloqueados}
           clubePadrao={clubePadrao} ocupadoPor={ocupadoPor} outraCategoria={outraCategoria} />
         <div className="resumo-pessoas">

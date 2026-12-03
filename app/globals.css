@@ -513,3 +513,28 @@ body.interna .titulo-reserva { display: block; margin: 34px 0 6px; text-align: c
 .camera-video { width: min(100%, 420px); aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; background: #000; transform: scaleX(-1); border: 2px solid var(--line); }
 .camera-acoes { display: flex; gap: 14px; align-items: center; }
 .selfie-alt { cursor: pointer; text-align: center; }
+
+/* Seleção de campeões: abas, linhas verde e branco, nome grande (versão C) */
+body.interna .titulo-campeoes { font-size: clamp(32px, 4.6vw, 48px); }
+body.interna .campeoes-passos { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px 26px; flex-wrap: wrap; font-size: 15px; font-weight: 600; text-transform: none; }
+body.interna .campeoes-passos b { color: var(--verde); }
+body.interna .campeoes-obs { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--erro-borda); border-left: 5px solid var(--vermelho); text-transform: none; }
+body.interna .campeoes-obs span { font-size: 22px; }
+body.interna .campeoes-obs p { margin: 0; font-size: 15px; line-height: 1.4; }
+body.interna .campeoes-obs b { color: var(--vermelho); font-weight: 800; }
+body.interna .selecao .abas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+body.interna .selecao .aba { display: grid; justify-items: center; gap: 3px; padding: 12px 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); font: 800 20px/1 "Barlow Condensed", sans-serif; letter-spacing: .02em; text-transform: uppercase; position: relative; }
+body.interna .selecao .aba small { font: 600 11px Barlow, sans-serif; letter-spacing: 0; text-transform: none; color: var(--muted); }
+body.interna .selecao .aba.ativa small { color: #d5ecdc; }
+body.interna .selecao .aba-n { position: absolute; top: 6px; right: 8px; margin: 0; }
+body.interna .atletas { gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+body.interna .atleta { border: 0; border-radius: 0; border-top: 1px solid var(--line); padding: 16px 18px; gap: 10px; background: var(--surface); }
+body.interna .atleta:first-child { border-top: 0; }
+body.interna .atleta:nth-child(odd) { background: var(--verde-claro); }
+body.interna .atleta-topo > b { font-size: clamp(26px, 3.6vw, 34px); }
+body.interna .titulo { border: 0; background: transparent; padding: 4px 0; align-items: center; font-size: 16px; }
+body.interna .titulo input { width: 24px; height: 24px; margin: 0; }
+body.interna .titulo.marcado { background: transparent; }
+body.interna .titulo.marcado b { color: var(--verde); }
+body.interna .titulo small { display: inline; margin-left: 8px; }
+body.interna .selecao .aba.ativa { background: var(--verde); border-color: var(--verde); color: #fff; }

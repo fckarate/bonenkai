@@ -658,3 +658,12 @@ body.interna .legenda-obrig { display: block; margin: -8px 0 0; text-align: cent
   .etiqueta { border: 1px dashed #bbb; border-radius: 0; height: 67mm; min-height: 0; padding: 8mm 9mm; }
   @page { size: A4; margin: 8mm; }
 }
+
+/* Início: caixas de data/horários com texto maior e mais espaçado; frase de reservas em uma linha */
+.hero-texto { max-width: none; white-space: nowrap; font-size: clamp(13px, 1.45vw, 17px); }
+.hero-info { gap: 14px; margin-top: 16px; }
+.hero-info li { gap: 14px; padding: 18px 20px; }
+.hero-info .ico { font-size: 28px; }
+.hero-info b { font-size: 24px; line-height: 1.15; letter-spacing: .01em; }
+.hero-info small { margin-top: 6px; font-size: 13px; line-height: 1.5; letter-spacing: .03em; opacity: .9; }
+@media (max-width: 900px) { .hero-texto { white-space: normal; font-size: 16px; } }

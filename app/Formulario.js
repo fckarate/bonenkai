@@ -334,6 +334,21 @@ function Avisos() {
 let contador = 0;
 const novaLinha = (p = {}) => ({ k: ++contador, div: p.div || "", mod: p.mod || "", id: p.id || "" });
 
+const SESSAO_CHAVE = "bonenkai_sessao";
+const SESSAO_MS = 30 * 60 * 1000; // sai do sistema após 30 minutos sem atividade
+function lerSessao() {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(SESSAO_CHAVE) || "null");
+    return v && v.cpf && Date.now() - v.t < SESSAO_MS ? v : null;
+  } catch { return null; }
+}
+function gravarSessao(cpf) {
+  try { sessionStorage.setItem(SESSAO_CHAVE, JSON.stringify({ cpf, t: Date.now() })); } catch {}
+}
+function limparSessao() {
+  try { sessionStorage.removeItem(SESSAO_CHAVE); } catch {}
+}
+
 export default function Formulario({ encerradoInicial = false }) {
   const [etapa, setEtapa] = useState("cpf"); // cpf | lista | form | feito
   useEffect(() => {
@@ -345,6 +360,7 @@ export default function Formulario({ encerradoInicial = false }) {
   const [cpf, setCpf] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
+  const [restaurando, setRestaurando] = useState(false);
   const [info, setInfo] = useState(null); // {professor, prazo, encerrado, reservas, tomados}
   const [f, setF] = useState(null);
   const [linhas, setLinhas] = useState([]);
@@ -383,28 +399,60 @@ export default function Formulario({ encerradoInicial = false }) {
   }
 
   function sair() {
+    limparSessao();
     setEtapa("cpf"); setCpf(""); setInfo(null); setReservaAtual(null); setErro("");
+  }
+
+  async function entrar(cpfEntrada, silencioso = false) {
+    setCarregando(true);
+    try {
+      const r = await fetch("/api/acesso", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cpf: cpfEntrada }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.erro || "Falha ao consultar.");
+      const dados = { ...j, reservas: j.reservas || [], tomados: j.tomados || [] };
+      gravarSessao(cpfEntrada);
+      setInfo(dados);
+      if (dados.reservas.length || dados.encerrado) setEtapa("lista");
+      else abrirReserva(null, dados);
+    } catch (err) {
+      if (silencioso) limparSessao(); else setErro(err.message);
+    } finally {
+      setCarregando(false);
+      setRestaurando(false);
+    }
   }
 
   async function acessar(e) {
     e.preventDefault();
     setErro("");
     if (!cpfValido(cpf)) return setErro("CPF inválido. Confira os 11 números.");
-    setCarregando(true);
-    try {
-      const r = await fetch("/api/acesso", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cpf }) });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.erro || "Falha ao consultar.");
-      const dados = { ...j, reservas: j.reservas || [], tomados: j.tomados || [] };
-      setInfo(dados);
-      if (dados.reservas.length || dados.encerrado) setEtapa("lista");
-      else abrirReserva(null, dados);
-    } catch (err) {
-      setErro(err.message);
-    } finally {
-      setCarregando(false);
-    }
+    await entrar(cpf);
   }
+
+  // Ao recarregar a página, volta para a área logada se a última atividade foi há menos de 30 minutos.
+  useEffect(() => {
+    const v = lerSessao();
+    if (!v) return;
+    setRestaurando(true);
+    setCpf(formatarCpf(v.cpf));
+    entrar(v.cpf, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Enquanto o professor usa o sistema, renova o tempo da sessão.
+  useEffect(() => {
+    if (etapa === "cpf") return;
+    let ultimo = 0;
+    const renova = () => {
+      const agora = Date.now();
+      if (agora - ultimo < 15000) return;
+      ultimo = agora;
+      gravarSessao(cpf.replace(/\D/g, ""));
+    };
+    const evs = ["click", "keydown", "touchstart", "scroll"];
+    evs.forEach((e) => window.addEventListener(e, renova, { passive: true }));
+    return () => evs.forEach((e) => window.removeEventListener(e, renova));
+  }, [etapa, cpf]);
 
   const reserva = reservaAtual;
   const reservas = info?.reservas || [];
@@ -552,6 +600,10 @@ export default function Formulario({ encerradoInicial = false }) {
       setCarregando(false);
       setProgresso(null);
     }
+  }
+
+  if (restaurando) {
+    return <p className="restaurando" role="status">Carregando sua reserva…</p>;
   }
 
   if (etapa === "cpf") {
@@ -746,6 +798,7 @@ export default function Formulario({ encerradoInicial = false }) {
         <Avisos />
       </div>
       <h2 className="titulo-reserva">Faça sua reserva</h2>
+      <p className="legenda-obrig"><span className="obrig" aria-hidden="true">*</span> campo obrigatório</p>
       {reservas.length > 0 && (
         <div className="acoes" style={{ justifyContent: "space-between" }}>
           <span className="pilula ouro">{reserva ? `Reserva ${numero} de ${reservas.length}` : `Nova reserva (nº ${numero})`}</span>
@@ -810,7 +863,7 @@ export default function Formulario({ encerradoInicial = false }) {
       </section>
 
       <section className="cartao">
-        <h2><span className="passo">2</span>Reservas</h2>
+        <h2><span className="passo">2</span>Reservas <span className="obrig" aria-hidden="true">*</span></h2>
         <p className="intro">Informe a quantidade de pessoas, incluindo os atletas premiados.</p>
         <div className="faixas">
           {FAIXAS.map((x) => (
@@ -871,7 +924,7 @@ export default function Formulario({ encerradoInicial = false }) {
       </section>
 
       <section className="cartao comprovante-etapa">
-        <h2><span className="passo">4</span>Pagamento e comprovante</h2>
+        <h2><span className="passo">4</span>Pagamento e comprovante <span className="obrig" aria-hidden="true">*</span></h2>
         <div className="pagamento">
           <div className="rotulo">Dados para pagamento</div>
           {PAGAMENTO ? (
@@ -908,7 +961,7 @@ export default function Formulario({ encerradoInicial = false }) {
 
       {!reserva && !premiadosBloqueados && (
         <section className="cartao selfie-etapa">
-          <h2><span className="passo">5</span>Confirmação de identidade</h2>
+          <h2><span className="passo">5</span>Confirmação de identidade <span className="obrig" aria-hidden="true">*</span></h2>
           <p className="intro">
             Para a FCK saber que é o professor mesmo quem está enviando a reserva, tire uma <strong>selfie agora</strong>, com o rosto bem visível.
           </p>

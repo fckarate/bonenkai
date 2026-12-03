@@ -611,3 +611,6 @@ body.interna.dark .convite-prazo b { color: #ffd9de; }
 .landing > .trofeu-historia .historia-texto { column-count: 1; }
 .aviso-id .check { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--erro-borda); }
 .obrig { color: var(--vermelho); font-weight: 800; margin-left: 2px; }
+.restaurando { margin: 80px 0; text-align: center; font: 800 22px "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--muted); }
+.legenda-obrig { display: none; }
+body.interna .legenda-obrig { display: block; margin: -8px 0 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: none; }

@@ -598,25 +598,6 @@ export default function Formulario({ encerradoInicial = false }) {
               <i aria-hidden="true">→</i>
             </a>
 
-            <section className="bloco trofeu-historia" aria-labelledby="titulo-trofeu">
-              <h2 id="titulo-trofeu">Troféu Durci Nascimento Mérito Esportivo</h2>
-              <p className="homenageados">
-                Homenagem aos atletas campeões dos Rankings Estaduais das <strong>Divisões A e B</strong> e do <strong>Ranking Escolar</strong>,
-                dirigentes, árbitros, clubes e demais pessoas premiadas pela FCK.
-              </p>
-              <div className="historia-texto">
-                <p>
-                  Criado em 2009 com o nome de <strong>Troféu Santa Catarina Mérito Esportivo</strong>, o prêmio nasceu para reconhecer os atletas,
-                  árbitros e dirigentes que mais se destacaram no karatê catarinense ao longo de cada temporada. A iniciativa partiu do Professor
-                  Durci da Silva Nascimento, então presidente da FCK, que também instituiu em Santa Catarina o Bonenkai, a festa de encerramento do ano do karatê catarinense.
-                </p>
-                <p>
-                  Em 2022, a premiação passou a se chamar <strong>Troféu Durci Nascimento Mérito Esportivo</strong>, em homenagem ao seu idealizador,
-                  que presidiu a FCK de 2006 a 2021 e dedicou mais de quatro décadas ao karatê. Entregar este troféu a cada ano é também uma forma
-                  de seguir o caminho que ele ajudou a construir.
-                </p>
-              </div>
-            </section>
           </div>
 
           <aside className="landing-lado">
@@ -652,6 +633,26 @@ export default function Formulario({ encerradoInicial = false }) {
             )}
           </aside>
         </div>
+
+        <section className="bloco trofeu-historia" aria-labelledby="titulo-trofeu">
+          <h2 id="titulo-trofeu">Troféu Durci Nascimento Mérito Esportivo</h2>
+          <p className="homenageados">
+            Homenagem aos atletas campeões dos Rankings Estaduais das <strong>Divisões A e B</strong> e do <strong>Ranking Escolar</strong>,
+            dirigentes, árbitros, clubes e demais pessoas premiadas pela FCK.
+          </p>
+          <div className="historia-texto">
+            <p>
+              Criado em 2009 com o nome de <strong>Troféu Santa Catarina Mérito Esportivo</strong>, o prêmio nasceu para reconhecer os atletas,
+              árbitros e dirigentes que mais se destacaram no karatê catarinense ao longo de cada temporada. A iniciativa partiu do Professor
+              Durci da Silva Nascimento, então presidente da FCK, que também instituiu em Santa Catarina o Bonenkai, a festa de encerramento do ano do karatê catarinense.
+            </p>
+            <p>
+              Em 2022, a premiação passou a se chamar <strong>Troféu Durci Nascimento Mérito Esportivo</strong>, em homenagem ao seu idealizador,
+              que presidiu a FCK de 2006 a 2021 e dedicou mais de quatro décadas ao karatê. Entregar este troféu a cada ano é também uma forma
+              de seguir o caminho que ele ajudou a construir.
+            </p>
+          </div>
+        </section>
       </div>
     );
   }

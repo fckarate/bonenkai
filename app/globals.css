@@ -599,3 +599,10 @@ body.interna.dark .convite-prazo b { color: #ffd9de; }
 .acesso-off { opacity: .85; }
 .acesso-off input { cursor: not-allowed; }
 .prazo-off { background: var(--vermelho); color: #fff; }
+
+/* Troféu Durci Nascimento: largura total da página, título em uma linha */
+.landing > .trofeu-historia { margin-top: 24px; }
+.landing > .trofeu-historia h2 { white-space: nowrap; font-size: clamp(22px, 4.4vw, 38px); }
+.landing > .trofeu-historia .historia-texto { column-count: 2; column-gap: 40px; }
+.landing > .trofeu-historia .historia-texto p { break-inside: avoid-column; }
+@media (max-width: 900px) { .landing > .trofeu-historia h2 { white-space: normal; } .landing > .trofeu-historia .historia-texto { column-count: 1; } }

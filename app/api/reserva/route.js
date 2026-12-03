@@ -31,17 +31,17 @@ export async function POST(req) {
     const professor = await professorPorCpf(cpf);
     if (!professor) return erro(MSG_ACESSO, 403);
 
-    // Reserva enviada não se altera. A única exceção é o novo comprovante de uma reserva
-    // recusada pela FCK: quantidades, atletas e responsável continuam os mesmos.
+    // Em reserva enviada só mudam os atletas premiados. Quantidades, responsável e comprovante
+    // ficam como estão; novo comprovante apenas quando a FCK recusar o pagamento.
     const pedida = texto(d.chave, 80);
     const atual = pedida ? await lerReserva(pedida) : null;
     if (pedida) {
       if (atual?.cpf !== cpf) return erro("Reserva não encontrada.", 404);
-      if (atual.status !== "recusada") return erro(MSG_SEM_ALTERACAO, 409);
-      if (!d.comprovante_token && !arquivo) return erro("Anexe o novo comprovante de pagamento.");
+      if (atual.status === "cancelada") return erro("Esta reserva foi cancelada. Faça uma nova reserva ou fale com a FCK.", 409);
+      const temNovo = Boolean(d.comprovante_token || arquivo);
+      if (atual.status === "recusada" && !temNovo) return erro("Anexe o novo comprovante de pagamento.");
+      if (atual.status !== "recusada" && temNovo) return erro(MSG_SEM_ALTERACAO, 409);
       for (const k of ["responsavel_nome", "responsavel_telefone", "responsavel_email", ...FAIXAS.map((f) => f.chave)]) d[k] = atual[k];
-      d.premiados = (atual.premiados || []).map((p) => p.id);
-      d.aceite = true;
     }
     const nome = texto(d.responsavel_nome);
     const telefone = texto(d.responsavel_telefone, 40);
@@ -129,7 +129,8 @@ export async function POST(req) {
       pessoas_premiadas: pessoasPremiadas,
       acompanhantes: pessoas - pessoasPremiadas,
       comprovante,
-      status: "pendente",
+      status: atual && atual.status !== "recusada" ? atual.status : "pendente",
+      ...(atual?.status_em ? { status_em: atual.status_em } : {}),
       obs_fck: atual?.obs_fck || "",
       ip: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "",
       user_agent: texto(req.headers.get("user-agent"), 300),

@@ -516,7 +516,7 @@ export default function Formulario({ encerradoInicial = false }) {
     if (excesso) return setErro(`Há ${pessoasPremiadas} atletas premiados para ${pessoas} pessoa(s). Aumente a reserva.`);
     if (!arquivo && (!reserva || reenvio)) return setErro(reenvio ? "Anexe o novo comprovante de pagamento." : "Anexe o comprovante de pagamento.");
     if (!reserva && !selfie) return setErro("Tire a selfie para confirmar que é você, o professor, enviando a reserva.");
-    if (!f.aceite) return setErro("Marque a confirmação sobre a retirada dos troféus.");
+    if (linhas.length > 0 && !f.aceite) return setErro("Marque a confirmação sobre a retirada dos troféus.");
     setCarregando(true);
     try {
       const token = arquivo ? await enviarComprovante(await prepararArquivo(arquivo)) : null;
@@ -866,7 +866,7 @@ export default function Formulario({ encerradoInicial = false }) {
         </div>
         <label className="check">
           <input type="checkbox" checked={f.aceite} onChange={set("aceite")} disabled={premiadosBloqueados} />
-          Li e concordo: cada troféu só será entregue ao próprio atleta, mediante documento de identificação.
+          Li e concordo: cada troféu só será entregue ao próprio atleta, mediante documento de identificação.{linhas.length === 0 && <span className="ajuda"> (necessário só se houver atleta campeão)</span>}
         </label>
       </section>
 

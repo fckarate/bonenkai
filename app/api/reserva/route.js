@@ -51,7 +51,7 @@ export async function POST(req) {
     if (soDigitos(telefone).length < 10) return erro("Informe um telefone/WhatsApp com DDD.");
     if (!pedida && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erro("Informe um e-mail válido do responsável pela reserva.");
     if (!associacao) return erro("Informe a associação.");
-    if (!d.aceite) return erro("Marque a confirmação sobre a retirada dos troféus.");
+    if (!d.aceite && Array.isArray(d.premiados) && d.premiados.length > 0) return erro("Marque a confirmação sobre a retirada dos troféus.");
 
     const qtd = {};
     for (const f of FAIXAS) {

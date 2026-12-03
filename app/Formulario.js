@@ -186,15 +186,12 @@ function SelecaoCampeoes({ linhas, setLinhas, bloqueado, clubePadrao, ocupadoPor
 function Convite() {
   return (
   <section className="convite" aria-labelledby="titulo-convite">
-      <span className="convite-selo">Convite</span>
-      <h2 id="titulo-convite">
-        A Federação Catarinense de Karatê tem a honra de receber seu clube, filiados e familiares
-      </h2>
-      <p className="convite-destaque">para a outorga do <b>Troféu Durci Nascimento Mérito Esportivo 2026</b></p>
+      <h2 id="titulo-convite">Reservas Bonenkai FCK 2026</h2>
       <p className="convite-texto">
-        Uma noite para celebrar quem fez o karatê catarinense crescer em 2026: atletas campeões, professores, árbitros,
-        dirigentes e as famílias que caminham junto. Venha comemorar essas conquistas com a gente — a sua presença
-        torna esta noite ainda mais especial.
+        A Federação Catarinense de Karatê tem a honra de receber seu clube, filiados e familiares para a outorga do{" "}
+        <b>Troféu Durci Nascimento Mérito Esportivo 2026</b>. Uma noite para celebrar quem fez o karatê catarinense
+        crescer em 2026: atletas campeões, professores, árbitros, dirigentes e as famílias que caminham junto. A sua
+        presença torna esta noite ainda mais especial.
       </p>
       <ul className="convite-itens">
         <li>

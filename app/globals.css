@@ -493,3 +493,10 @@ body.interna .avisos li p { font-size: 13px; line-height: 1.4; }
 /* Quadros dos passos: fundo verde bem clarinho */
 body.interna .cartao { background: #f1f7f2; }
 body.interna.dark .cartao { background: #1b2a24; }
+
+/* Convite e avisos mais limpos (pós-login) */
+body.interna .convite h2 { font-size: clamp(30px, 4vw, 44px); }
+body.interna .convite-texto { max-width: 760px; color: var(--text); font-size: 16px; line-height: 1.7; }
+body.interna .convite-texto b { font-weight: 800; text-decoration: underline; text-decoration-color: var(--verde); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+body.interna .avisos > h2 { text-align: center; }
+body.interna .avisos ul { grid-template-columns: 1fr; max-width: 820px; margin-inline: auto; }

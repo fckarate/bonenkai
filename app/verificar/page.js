@@ -81,7 +81,7 @@ export default function Verificar() {
               ))}
             </div>
           ))}
-          <p className="ajuda" style={{ margin: 0 }}>Seu nome não aparece? Fale com o professor do seu clube. O prazo vai até 10/12/2026.</p>
+          <p className="ajuda" style={{ margin: 0 }}>Seu nome não aparece? Fale com o professor do seu clube. O prazo vai até 10/12/2026, às 18h.</p>
         </>
       )}
       <div><a className="botao sec verificacao-voltar" href="/">Voltar ao início</a></div>

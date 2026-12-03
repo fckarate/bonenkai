@@ -289,7 +289,7 @@ function Convite() {
         </li>
         <li className="convite-prazo">
           <small>Data limite para reservas</small>
-          <b>10/12/2026</b>
+          <b>10/12/2026 às 18h</b>
           <span>Quinta-feira · garanta o seu lugar</span>
         </li>
       </ul>
@@ -304,7 +304,7 @@ function Avisos() {
       <ul>
         <li><span aria-hidden="true">👥</span><p><b>Todos os presentes entram na reserva</b>, independente da idade. Crianças de 0 a 5 anos não pagam, mas precisam constar.</p></li>
         <li><span aria-hidden="true">🧾</span><p><b>O comprovante de pagamento é obrigatório.</b> Sem anexar o comprovante, a reserva não é concluída.</p></li>
-        <li><span aria-hidden="true">⏰</span><p><b>Após o prazo final (10/12/2026), o sistema fecha.</b> Depois dessa data não será mais possível fazer reservas.</p></li>
+        <li><span aria-hidden="true">⏰</span><p><b>Após o prazo final (10/12/2026, às 18h), o sistema fecha.</b> Depois dessa data não será mais possível fazer reservas.</p></li>
         <li><span aria-hidden="true">🏆</span><p><b>Indique todos os atletas campeões</b> nas suas respectivas categorias, um a um, título por título. Cada título conta como um troféu, então não deixe nenhum de fora.</p></li>
       </ul>
     </section>
@@ -595,7 +595,7 @@ export default function Formulario() {
 
           <aside className="landing-lado">
             <form className="acesso-cartao" onSubmit={acessar}>
-              <span className="prazo-pill">⏳ Reservas até 10/12/2026</span>
+              <span className="prazo-pill">⏳ Reservas até 10/12/2026, 18h</span>
               <h2>Faça sua reserva</h2>
               <p className="acesso-sub">Página de reservas · acesso pelo CPF</p>
               <p className="acesso-orientacao" id="acesso-orientacao">
@@ -665,7 +665,7 @@ export default function Formulario() {
         <p className="subtitulo-etapa">
           Em reserva enviada você pode editar somente os atletas premiados. Para incluir mais pessoas, faça uma nova reserva, com o pagamento e o comprovante correspondentes.
         </p>
-        {info.encerrado && <div className="alerta erro">O prazo terminou em 10/12/2026. As reservas estão somente para consulta.</div>}
+        {info.encerrado && <div className="alerta erro">O prazo terminou em 10/12/2026, às 18h. As reservas estão somente para consulta.</div>}
         {reservas.length === 0 && <p style={{ margin: 0 }}>Nenhuma reserva feita.</p>}
         {reservas.map((r, i) => (
           <div className="reserva-item" key={r.chave}>
@@ -727,7 +727,7 @@ export default function Formulario() {
           {reserva.obs_fck && reserva.status !== "recusada" && <div className="alerta info">Recado da FCK: {reserva.obs_fck}</div>}
         </div>
       )}
-      {info?.encerrado && <div className="alerta erro">O prazo terminou em 10/12/2026. A reserva está somente para consulta.</div>}
+      {info?.encerrado && <div className="alerta erro">O prazo terminou em 10/12/2026, às 18h. A reserva está somente para consulta.</div>}
       {reserva && !premiadosBloqueados && (
         <div className="alerta info">
           {reenvio
@@ -833,7 +833,7 @@ export default function Formulario() {
           ) : (
             <p style={{ margin: 0, color: "var(--cinza-600)" }}>Os dados de pagamento serão publicados aqui em breve.</p>
           )}
-          <p style={{ margin: 0, fontSize: 14 }}>Pague <strong>{brl(total)}</strong> e anexe o comprovante até <strong>quinta-feira, 10/12/2026</strong>.</p>
+          <p style={{ margin: 0, fontSize: 14 }}>Pague <strong>{brl(total)}</strong> e anexe o comprovante até <strong>quinta-feira, 10/12/2026, até às 18h</strong>.</p>
         </div>
         <p className="comprovante-orientacao">
           Anexe <strong>um único arquivo</strong>. Se o pagamento foi feito em mais de uma transferência, reúna <strong>todos os comprovantes em um único PDF</strong> e anexe esse arquivo.
@@ -874,7 +874,7 @@ export default function Formulario() {
       {!bloqueado && (
         <div className="alerta ouro">
           <strong>Confira antes de enviar</strong>
-          Depois do envio, as quantidades e o comprovante não podem ser alterados. Apenas os atletas premiados podem ser ajustados até 10/12.
+          Depois do envio, as quantidades e o comprovante não podem ser alterados. Apenas os atletas premiados podem ser ajustados até 10/12, às 18h.
         </div>
       )}
       {erro && <div className="alerta erro" role="alert">{erro}</div>}

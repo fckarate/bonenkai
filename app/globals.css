@@ -557,3 +557,7 @@ body.interna .avisos { padding: 16px 20px; }
 /* "Faça sua reserva" em verde */
 body.interna .titulo-reserva { color: var(--verde); }
 body.interna.dark .titulo-reserva { color: #8cdaa7; }
+
+/* Quadros do convite alinhados com a largura do texto */
+body.interna .convite-itens { max-width: 760px; margin-inline: auto; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+body.interna .convite-itens b { font-size: 21px; }

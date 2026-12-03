@@ -38,6 +38,7 @@ export default function RootLayout({ children }) {
         <div className="container intro-evento">
           <h1>{EVENTO.nome}</h1>
           <p className="sub">{EVENTO.subtitulo}</p>
+          <p className="sobre-reservas">{EVENTO.reservas}</p>
           <div className="evento-detalhes">
             <p className="local">{EVENTO.local}</p>
             {EVENTO.data && <p className="evento-data">{EVENTO.data}</p>}

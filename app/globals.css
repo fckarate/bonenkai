@@ -89,6 +89,7 @@ body.dark .tema .lua { display: none; }
 .intro-evento h1 { margin: 0; color: var(--verde); font: 800 clamp(48px, 8vw, 84px)/1 "Barlow Condensed", sans-serif; letter-spacing: -.025em; text-transform: uppercase; }
 body.dark .intro-evento h1 { color: var(--fck-dark-accent, #8cdaa7); }
 .intro-evento .sub { margin: 12px 0 0; color: var(--text); font-size: clamp(17px, 2.1vw, 22px); font-weight: 600; letter-spacing: 0; }
+.intro-evento .sobre-reservas { margin: 10px 0 0; max-width: 640px; font-size: 15px; font-weight: 500; line-height: 1.6; }
 .evento-detalhes { margin-top: 22px; display: grid; gap: 5px; color: var(--text); font-size: 15px; font-weight: 500; }
 .intro-evento .local { margin: 0; font-weight: 700; }
 .evento-data, .evento-endereco { margin: 0; }
@@ -162,7 +163,7 @@ input:disabled, select:disabled { opacity: .65; }
 .acesso-inicial .alerta { font-weight: 500; letter-spacing: 0; line-height: 1.6; }
 @media (max-width: 800px) {
   .apresentacao { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .acesso-inicial { padding: 24px; }
+  .acesso-inicial { order: -1; padding: 24px; }
 }
 @media (max-width: 380px) {
   .acesso-inicial { padding: 20px; }

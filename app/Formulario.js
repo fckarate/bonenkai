@@ -291,7 +291,7 @@ export default function Formulario() {
           </div>
         </section>
         <form className="cartao acesso acesso-inicial" onSubmit={acessar}>
-          <p className="confirmacao-prazo">Confirmação até <strong>10/12/2026</strong></p>
+          <p className="confirmacao-prazo">Data limite para reservas: <strong>até 10/12/2026</strong></p>
           <h2>Acesso pelo CPF</h2>
           <p className="acesso-orientacao" id="acesso-orientacao">
             Acesso apenas para o professor principal do clube vinculado à FCK e previamente cadastrado pela Federação.

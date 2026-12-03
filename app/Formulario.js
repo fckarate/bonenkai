@@ -398,6 +398,16 @@ export default function Formulario() {
               </ol>
             </section>
 
+            <section className="bloco avisos" aria-labelledby="avisos-titulo">
+              <h2 id="avisos-titulo">Atenção: leia antes de reservar</h2>
+              <ul>
+                <li><span aria-hidden="true">👥</span><p><b>Todos os presentes entram na reserva</b>, independente da idade. Crianças de 0 a 5 anos não pagam, mas precisam constar.</p></li>
+                <li><span aria-hidden="true">🧾</span><p><b>O comprovante de pagamento é obrigatório.</b> Sem anexar o comprovante, a reserva não é concluída.</p></li>
+                <li><span aria-hidden="true">⏰</span><p><b>Após o prazo final (10/12/2026), o sistema fecha.</b> Depois dessa data não será mais possível fazer reservas.</p></li>
+                <li><span aria-hidden="true">🏆</span><p><b>Indique todos os atletas campeões</b> nas suas respectivas categorias, um a um, título por título. Cada título conta como um troféu, então não deixe nenhum de fora.</p></li>
+              </ul>
+            </section>
+
             <a className="verificar-card verificar-destaque" href="/verificar">
               <span className="ico" aria-hidden="true">🔎</span>
               <div>

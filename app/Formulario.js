@@ -748,8 +748,25 @@ export default function Formulario({ encerradoInicial = false }) {
           </p>
         </div>
         {salvo.premiados?.length > 0 && (
-          <div className="fichas-compactas">
-            {salvo.premiados.map((c) => <FichaCampeao key={c.id} c={c} />)}
+          <div className="premiados-final">
+            <h3>Atletas campeões do ranking com premiação ({salvo.premiados.length} {salvo.premiados.length === 1 ? "troféu" : "troféus"})</h3>
+            {DIVISOES.map((d) => {
+              const lista = salvo.premiados.filter((c) => c.div === d.chave);
+              if (!lista.length) return null;
+              return (
+                <div className="grupo-premiados" key={d.chave}>
+                  <h4><span>{d.rotulo}</span><span>{lista.length}</span></h4>
+                  <ul>
+                    {lista.map((c) => (
+                      <li key={c.id}>
+                        <b>{c.name}</b>
+                        <span>{c.mod} · {c.cat}{c.school ? ` · Escola: ${c.school}` : ""}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
         )}
         <div className="aviso-id">

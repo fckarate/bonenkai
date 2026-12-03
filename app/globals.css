@@ -633,3 +633,13 @@ body.interna .legenda-obrig { display: block; margin: -8px 0 0; text-align: cent
 .fichas-compactas .ficha .quem { font-size: clamp(17px, 2vw, 20px); }
 .fichas-compactas .ficha .tag { margin-left: 6px; font-size: 9px; padding: 2px 6px; }
 .fichas-compactas .ficha .linhas { font-size: 10px; gap: 1px; margin-top: 5px; }
+
+/* Reserva enviada: atletas com premiação agrupados por ranking */
+.premiados-final { display: grid; gap: 12px; text-transform: none; }
+.premiados-final > h3 { margin: 0; font: 800 22px/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+.grupo-premiados h4 { margin: 0; padding: 8px 14px; border-radius: 8px 8px 0 0; background: var(--verde-esc, #064d22); color: #fff; font: 800 18px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; display: flex; justify-content: space-between; }
+.grupo-premiados ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; background: var(--surface); }
+.grupo-premiados li { padding: 11px 14px; border-top: 1px solid var(--line); display: flex; gap: 6px 12px; align-items: baseline; flex-wrap: wrap; }
+.grupo-premiados li:first-child { border-top: 0; }
+.grupo-premiados li b { font: 800 20px/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--text); }
+.grupo-premiados li span { color: var(--muted); font-size: 14px; font-weight: 600; }

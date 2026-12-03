@@ -271,3 +271,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .verificacao .reserva-item { gap: 8px; }
 .verificacao-nome { font: 900 22px/1.1 "Barlow Condensed", sans-serif; }
 .verificacao-voltar { display: inline-flex; align-items: center; text-decoration: none; }
+.verificacao-grupo { display: grid; gap: 8px; }
+.verificacao-grupo h3 { margin: 0; color: var(--verde); font: 900 20px/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+.verificacao-grupo p { margin: 0; }

@@ -7,4 +7,5 @@ Formulário público de reservas do Bonenkai 2026 (jantar dançante e Troféu M�
 - Tabelas D1: `bonenkai_reservas`, `bonenkai_premiados`, `bonenkai_arquivos`.
 - Dados do evento e preços: `lib/evento.js`. Campeões: `lib/campeoes-dados.json` e `lib/campeoes.js`.
 - Painel da FCK: `/admin`.
+- Consulta pública de reservas dos campeões (sem CPF): `/verificar`.
 - `npm install && npm run dev`

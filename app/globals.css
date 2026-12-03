@@ -262,3 +262,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* Lista de reservas do professor */
 .reserva-item { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
 .comprovante-etapa .pagamento { border-color: var(--verde); }
+
+/* Consulta pública de reservas */
+.verificar-link { display: grid; gap: 4px; padding: 14px 16px; border: 2px solid var(--verde); border-radius: 6px; background: var(--verde-claro); color: var(--text); text-decoration: none; }
+.verificar-link strong { font-size: 15px; font-weight: 700; }
+.verificar-link span { font-size: 13px; font-weight: 500; }
+.verificar-link:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
+.verificacao .reserva-item { gap: 8px; }
+.verificacao-nome { font: 900 22px/1.1 "Barlow Condensed", sans-serif; }
+.verificacao-voltar { display: inline-flex; align-items: center; text-decoration: none; }

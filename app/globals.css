@@ -470,3 +470,9 @@ body.interna .escolhidos { background: var(--bg); border: 1px dashed var(--line)
 body.interna .botao.ouro-botao { background: var(--verde); color: #fff; }
 body.interna .ficha { background: var(--verde-esc); }
 body.interna .medalha, body.interna .ficha .tag { background: #fff; color: var(--verde-esc); }
+
+/* Botão de envio: largura total, centralizado, em destaque */
+.acoes-envio { flex-direction: column; align-items: stretch; gap: 14px; }
+.botao-envio { width: 100%; min-height: 68px; border-radius: 12px; font-size: 22px; font-weight: 900; letter-spacing: .1em; text-align: center; text-transform: uppercase; box-shadow: 0 14px 28px -14px rgba(8,123,50,.8); }
+.botao-envio:hover:not(:disabled) { transform: translateY(-1px); }
+.acoes-envio .link { align-self: center; }

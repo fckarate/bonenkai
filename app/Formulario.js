@@ -747,9 +747,9 @@ export default function Formulario() {
         </div>
       )}
       {erro && <div className="alerta erro" role="alert">{erro}</div>}
-      <div className="acoes">
+      <div className="acoes acoes-envio">
         {podeEnviar && (
-          <button className="botao grande" disabled={carregando}>
+          <button className="botao grande botao-envio" disabled={carregando}>
             {carregando ? "Enviando…" : reenvio ? "Enviar novo comprovante" : reserva ? "Salvar premiados" : "Enviar reserva"}
           </button>
         )}

@@ -614,3 +614,22 @@ body.interna.dark .convite-prazo b { color: #ffd9de; }
 .restaurando { margin: 80px 0; text-align: center; font: 800 22px "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--muted); }
 .legenda-obrig { display: none; }
 body.interna .legenda-obrig { display: block; margin: -8px 0 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: none; }
+
+/* Tela "Reserva enviada": resumo em lista e fichas dos campeões menores */
+.resumo-reserva { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; background: var(--surface); text-transform: none; }
+.resumo-reserva h3 { margin: 0 0 8px; font: 800 22px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+.resumo-reserva ul { list-style: none; margin: 0; padding: 0; }
+.resumo-reserva li { display: grid; grid-template-columns: 1fr 56px 110px; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.resumo-reserva li:first-child { border-top: 0; }
+.resumo-reserva li span small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
+.resumo-reserva .qtd { font: 800 24px/1 "Barlow Condensed", sans-serif; text-align: center; }
+.resumo-reserva .sub { text-align: right; font-weight: 700; }
+.resumo-reserva li.total { border-top: 2px solid var(--text); font-weight: 800; }
+.resumo-reserva li.total .qtd { color: var(--verde); }
+.resumo-extra { margin: 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 600; }
+.fichas-compactas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.fichas-compactas .ficha { padding: 10px 12px; gap: 10px; }
+.fichas-compactas .medalha { width: 32px; height: 32px; font-size: 15px; }
+.fichas-compactas .ficha .quem { font-size: clamp(17px, 2vw, 20px); }
+.fichas-compactas .ficha .tag { margin-left: 6px; font-size: 9px; padding: 2px 6px; }
+.fichas-compactas .ficha .linhas { font-size: 10px; gap: 1px; margin-top: 5px; }

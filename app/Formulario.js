@@ -722,15 +722,31 @@ export default function Formulario({ encerradoInicial = false }) {
           <div className="rotulo">Protocolo</div>
           <div className="protocolo">{salvo.protocolo}</div>
         </div>
-        <div className="resumo-pessoas">
-          <span className="pilula">{salvo.pessoas} pessoa(s)</span>
-          <span className="pilula ouro">{salvo.premiados?.length || 0} troféu(s)</span>
-          <span className="pilula">{salvo.pessoas_premiadas} atleta(s) premiado(s)</span>
-          <span className="pilula">{salvo.acompanhantes} acompanhante(s)</span>
-          <span className="pilula">Total {brl(salvo.valor_total)}</span>
+        <div className="resumo-reserva">
+          <h3>Resumo da reserva</h3>
+          <ul>
+            {FAIXAS.map((fx) => {
+              const q = Number(salvo[fx.chave]) || 0;
+              return (
+                <li key={fx.chave}>
+                  <span>{fx.rotulo}<small>{fx.preco ? brl(fx.preco) + " por pessoa" : "não paga"}</small></span>
+                  <b className="qtd">{q}</b>
+                  <span className="sub">{brl(q * fx.preco)}</span>
+                </li>
+              );
+            })}
+            <li className="total">
+              <span>Total</span>
+              <b className="qtd">{salvo.pessoas}</b>
+              <span className="sub">{brl(salvo.valor_total)}</span>
+            </li>
+          </ul>
+          <p className="resumo-extra">
+            {salvo.premiados?.length || 0} troféu(s) · {salvo.pessoas_premiadas} atleta(s) premiado(s) · {salvo.acompanhantes} acompanhante(s)
+          </p>
         </div>
         {salvo.premiados?.length > 0 && (
-          <div style={{ display: "grid", gap: 10 }}>
+          <div className="fichas-compactas">
             {salvo.premiados.map((c) => <FichaCampeao key={c.id} c={c} />)}
           </div>
         )}

@@ -561,3 +561,14 @@ body.interna.dark .titulo-reserva { color: #8cdaa7; }
 /* Quadros do convite alinhados com a largura do texto */
 body.interna .convite-itens { max-width: 760px; margin-inline: auto; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 body.interna .convite-itens b { font-size: 21px; }
+
+/* Tela de reservas encerradas */
+.encerrado { text-align: center; display: grid; gap: 14px; justify-items: center; padding: clamp(26px, 5vw, 52px) clamp(14px, 4vw, 40px); border-radius: 16px; background: var(--erro-fundo, #fdecef); border: 2px solid var(--vermelho); }
+.encerrado-cadeado { width: 64px; height: 64px; border-radius: 50%; background: var(--vermelho); color: #fff; display: grid; place-items: center; font-size: 30px; }
+.encerrado h2 { margin: 0; font: italic 900 clamp(44px, 9vw, 84px)/.92 "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--vermelho); letter-spacing: -.01em; }
+.encerrado-sub { margin: 0; font: 800 clamp(20px, 3vw, 28px)/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+.encerrado-texto { margin: 0; max-width: 56ch; font-size: 16px; text-transform: none; }
+.encerrado-botoes { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.encerrado-botoes .botao { text-decoration: none; display: inline-block; }
+.encerrado-fato { display: flex; gap: 8px 18px; flex-wrap: wrap; justify-content: center; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+body.dark .encerrado { background: #3a1d24; }

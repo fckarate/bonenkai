@@ -266,6 +266,26 @@ function CameraSelfie({ selfie, selfieUrl, onFoto }) {
   );
 }
 
+function Encerrado({ onSair }) {
+  return (
+    <section className="encerrado" role="alert" aria-labelledby="titulo-encerrado">
+      <div className="encerrado-cadeado" aria-hidden="true">🔒</div>
+      <h2 id="titulo-encerrado">Reservas encerradas</h2>
+      <p className="encerrado-sub">Não é mais possível reservar nem editar reservas</p>
+      <p className="encerrado-texto">
+        O prazo terminou em <b>10/12/2026, às 18h</b>. Novas reservas e alterações em reservas já feitas foram finalizadas.
+        Em caso de dúvida, fale com a FCK.
+      </p>
+      <div className="encerrado-botoes">
+        <a className="botao" href="/verificar">Ver quem já reservou</a>
+        <a className="botao sec" href="mailto:fckarateoficial@gmail.com">Falar com a FCK</a>
+      </div>
+      <div className="encerrado-fato"><span>{EVENTO.data}</span><span>{EVENTO.local}</span></div>
+      <button type="button" className="link" onClick={onSair}>Sair</button>
+    </section>
+  );
+}
+
 function Convite() {
   return (
   <section className="convite" aria-labelledby="titulo-convite">
@@ -655,17 +675,20 @@ export default function Formulario() {
   if (etapa === "lista") {
     return (
       <div style={{ display: "grid", gap: 20 }}>
-      <div className="landing"><Convite /></div>
+      {info.encerrado ? <Encerrado onSair={sair} /> : <div className="landing"><Convite /></div>}
+      {(!info.encerrado || reservas.length > 0) && (
       <section className="cartao">
-        <h2>Minhas reservas</h2>
+        <h2>{info.encerrado ? "Minha reserva" : "Minhas reservas"}</h2>
         <div className="resumo-pessoas">
           <span className="pilula ouro">{ativas} reserva(s) feita(s)</span>
           <span className="pilula">{clubePadrao}</span>
         </div>
-        <p className="subtitulo-etapa">
-          Em reserva enviada você pode editar somente os atletas premiados. Para incluir mais pessoas, faça uma nova reserva, com o pagamento e o comprovante correspondentes.
-        </p>
-        {info.encerrado && <div className="alerta erro">O prazo terminou em 10/12/2026, às 18h. As reservas estão somente para consulta.</div>}
+        {!info.encerrado && (
+          <p className="subtitulo-etapa">
+            Em reserva enviada você pode editar somente os atletas premiados. Para incluir mais pessoas, faça uma nova reserva, com o pagamento e o comprovante correspondentes.
+          </p>
+        )}
+        {info.encerrado && <p className="subtitulo-etapa">Somente consulta.</p>}
         {reservas.length === 0 && <p style={{ margin: 0 }}>Nenhuma reserva feita.</p>}
         {reservas.map((r, i) => (
           <div className="reserva-item" key={r.chave}>
@@ -686,9 +709,10 @@ export default function Formulario() {
         ))}
         <div className="acoes">
           {!info.encerrado && <button type="button" className="botao grande" onClick={() => abrirReserva(null)}>+ Nova reserva</button>}
-          <button type="button" className="link" onClick={sair}>Sair</button>
+          {!info.encerrado && <button type="button" className="link" onClick={sair}>Sair</button>}
         </div>
       </section>
+      )}
       </div>
     );
   }

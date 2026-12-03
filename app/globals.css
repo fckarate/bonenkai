@@ -685,3 +685,19 @@ body.interna .legenda-obrig { display: block; margin: -8px 0 0; text-align: cent
 .rastreio-botoes .botao { text-decoration: none; display: inline-block; }
 .rastreio-data { color: var(--muted); font-size: 12px; font-weight: 600; }
 .rastreio-aguarde { margin: 0; font-size: 14px; }
+
+/* Celular: nada pode estourar a largura da tela */
+html, body { overflow-x: hidden; }
+.convite { grid-template-columns: minmax(0, 1fr); }
+.convite > * { min-width: 0; max-width: 100%; }
+@media (max-width: 640px) {
+  body.interna .convite { padding: 26px 18px; }
+  body.interna .convite h2 { font-size: clamp(34px, 11vw, 48px); overflow-wrap: anywhere; }
+  body.interna .convite-texto { font-size: 15px; line-height: 1.6; overflow-wrap: break-word; }
+  body.interna .convite-itens { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .endereco-etapa .grade { grid-template-columns: minmax(0, 1fr); }
+  .endereco-etapa .grade > .campo { grid-column: 1 / -1 !important; }
+  .grade > .campo, .campo input, .campo select { min-width: 0; max-width: 100%; }
+}

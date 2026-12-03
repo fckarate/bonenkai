@@ -1025,7 +1025,7 @@ export default function Formulario({ encerradoInicial = false }) {
           </p>
           <label className="check">
           <input type="checkbox" checked={f.aceite} onChange={set("aceite")} disabled={premiadosBloqueados} />
-          Li e concordo: cada troféu só será entregue ao próprio atleta, mediante documento de identificação.{linhas.length === 0 && <span className="ajuda"> (necessário só se houver atleta campeão)</span>}
+          <span>Li e concordo: cada troféu só será entregue ao próprio atleta, mediante documento de identificação.{linhas.length === 0 && <span className="ajuda"> (necessário só se houver atleta campeão)</span>}</span>
           </label>
         </div>
       </section>

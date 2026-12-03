@@ -673,3 +673,15 @@ body.interna .legenda-obrig { display: block; margin: -8px 0 0; text-align: cent
   .hero-sub { white-space: nowrap; font-size: min(3.4vw, 43.5px); line-height: 1.1; }
   .hero-texto { white-space: nowrap; font-size: min(1.45vw, 17px); }
 }
+
+/* Rastreio dos ingressos (visão do responsável) */
+.rastreio { border: 2px solid var(--verde); background: var(--verde-claro); border-radius: 12px; padding: 14px 18px; display: grid; gap: 8px; text-transform: none; }
+.rastreio-topo { display: flex; gap: 10px; align-items: center; font: 800 24px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--verde); }
+.rastreio-linha { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+.rastreio-codigo { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; }
+.rastreio-codigo small { color: var(--muted); font: 700 11px Barlow, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.rastreio-codigo strong { font: 800 clamp(26px, 5vw, 34px)/1 "Barlow Condensed", sans-serif; letter-spacing: .06em; word-break: break-all; }
+.rastreio-botoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.rastreio-botoes .botao { text-decoration: none; display: inline-block; }
+.rastreio-data { color: var(--muted); font-size: 12px; font-weight: 600; }
+.rastreio-aguarde { margin: 0; font-size: 14px; }

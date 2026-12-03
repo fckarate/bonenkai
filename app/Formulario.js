@@ -286,6 +286,36 @@ function Encerrado({ onSair }) {
   );
 }
 
+function Rastreio({ reserva }) {
+  const [copiado, setCopiado] = useState(false);
+  if (reserva?.status !== "confirmada") return null;
+  const cod = reserva.envio?.rastreio;
+  async function copiar() {
+    try { await navigator.clipboard.writeText(cod); setCopiado(true); setTimeout(() => setCopiado(false), 2000); } catch {}
+  }
+  return (
+    <div className="rastreio" role="status">
+      <div className="rastreio-topo"><span aria-hidden="true">✅</span><b>Reserva confirmada</b></div>
+      {cod ? (
+        <>
+          <div className="rastreio-linha"><span aria-hidden="true">📦</span><b>Ingressos postados no correio</b></div>
+          <div className="rastreio-codigo">
+            <small>Código de rastreio</small>
+            <strong>{cod}</strong>
+            <div className="rastreio-botoes">
+              <button type="button" className="botao sec" onClick={copiar}>{copiado ? "Copiado!" : "Copiar código"}</button>
+              <a className="botao" href={`https://rastreamento.correios.com.br/app/index.php?objeto=${encodeURIComponent(cod)}`} target="_blank" rel="noreferrer">Acompanhar nos Correios</a>
+            </div>
+          </div>
+          {reserva.envio?.postado_em && <small className="rastreio-data">Postado em {dataHora(reserva.envio.postado_em)}</small>}
+        </>
+      ) : (
+        <p className="rastreio-aguarde">Os ingressos serão enviados pelo correio para o endereço informado. Assim que forem postados, o código de rastreio aparece aqui.</p>
+      )}
+    </div>
+  );
+}
+
 function Convite() {
   return (
   <section className="convite" aria-labelledby="titulo-convite">
@@ -843,6 +873,7 @@ export default function Formulario({ encerradoInicial = false }) {
               <span className="pilula ouro">{r.premiados?.length || 0} troféu(s)</span>
               <span className="pilula">Total {brl(r.valor_total)}</span>
             </div>
+            <Rastreio reserva={r} />
             <div><button type="button" className="botao sec" onClick={() => abrirReserva(r)}>{info.encerrado || r.status === "cancelada" ? "Ver reserva" : r.status === "recusada" ? "Enviar novo comprovante" : "Ver ou editar premiados"}</button></div>
           </div>
         ))}
@@ -864,6 +895,7 @@ export default function Formulario({ encerradoInicial = false }) {
       </div>
       <h2 className="titulo-reserva">Faça sua reserva</h2>
       <p className="legenda-obrig"><span className="obrig" aria-hidden="true">*</span> campo obrigatório</p>
+      {reserva && <Rastreio reserva={reserva} />}
       {reservas.length > 0 && (
         <div className="acoes" style={{ justifyContent: "space-between" }}>
           <span className="pilula ouro">{reserva ? `Reserva ${numero} de ${reservas.length}` : `Nova reserva (nº ${numero})`}</span>

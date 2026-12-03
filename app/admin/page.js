@@ -70,6 +70,27 @@ export default function Admin() {
     }
   }
 
+  async function salvarRastreio(chave, status, obs) {
+    const el = document.getElementById(`rastreio-${chave}`);
+    const rastreio = (el?.value || "").trim();
+    setBusy(chave);
+    setErro("");
+    try {
+      const r = await fetch("/api/admin/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-admin-key": senha },
+        body: JSON.stringify({ chave, status, obs, rastreio }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.erro || "Falha ao salvar.");
+      setLista((l) => l.map((x) => (x.chave === chave ? { ...x, envio: rastreio ? { rastreio: rastreio.replace(/\s+/g, "").toUpperCase(), postado_em: x.envio?.postado_em || new Date().toISOString() } : undefined } : x)));
+    } catch (err) {
+      setErro(err.message);
+    } finally {
+      setBusy("");
+    }
+  }
+
   const ativas = useMemo(() => (lista || []).filter((r) => r.status !== "cancelada"), [lista]);
   const tot = useMemo(() => {
     const s = (k, arr = ativas) => arr.reduce((a, r) => a + (r[k] || 0), 0);
@@ -85,8 +106,8 @@ export default function Admin() {
 
   function exportarReservas() {
     baixar("bonenkai-2026-reservas.csv", csv([
-      ["Protocolo", "Situação", "Responsável", "CPF", "Telefone", "E-mail", "Associação", "0-5 anos", "6-10 anos", "11+ anos", "Pessoas", "Premiados", "Acompanhantes", "Valor", "Enviado em", "Atualizado em", "Recado FCK", "Destinatário", "CEP", "Rua", "Número", "Complemento", "Bairro", "Cidade", "UF"],
-      ...(lista || []).map((r) => [r.protocolo, rotStatus[r.status], r.responsavel_nome, formatarCpf(r.cpf), r.responsavel_telefone, r.responsavel_email, r.associacao, r.qtd_0_5, r.qtd_6_10, r.qtd_11, r.pessoas, r.pessoas_premiadas, r.acompanhantes, r.valor_total, dh(r.criado_em), dh(r.atualizado_em), r.obs_fck, r.endereco?.nome, r.endereco?.cep, r.endereco?.rua, r.endereco?.numero, r.endereco?.complemento, r.endereco?.bairro, r.endereco?.cidade, r.endereco?.uf]),
+      ["Protocolo", "Situação", "Responsável", "CPF", "Telefone", "E-mail", "Associação", "0-5 anos", "6-10 anos", "11+ anos", "Pessoas", "Premiados", "Acompanhantes", "Valor", "Enviado em", "Atualizado em", "Recado FCK", "Rastreio", "Destinatário", "CEP", "Rua", "Número", "Complemento", "Bairro", "Cidade", "UF"],
+      ...(lista || []).map((r) => [r.protocolo, rotStatus[r.status], r.responsavel_nome, formatarCpf(r.cpf), r.responsavel_telefone, r.responsavel_email, r.associacao, r.qtd_0_5, r.qtd_6_10, r.qtd_11, r.pessoas, r.pessoas_premiadas, r.acompanhantes, r.valor_total, dh(r.criado_em), dh(r.atualizado_em), r.obs_fck, r.envio?.rastreio, r.endereco?.nome, r.endereco?.cep, r.endereco?.rua, r.endereco?.numero, r.endereco?.complemento, r.endereco?.bairro, r.endereco?.cidade, r.endereco?.uf]),
     ]));
   }
   function exportarPremiados() {
@@ -223,6 +244,13 @@ export default function Admin() {
             <label htmlFor={`obs-${r.chave}`}>Recado ao responsável (aparece para ele ao entrar com o CPF)</label>
             <input id={`obs-${r.chave}`} type="text" defaultValue={r.obs_fck || ""} placeholder="Ex.: valor pago não confere com o total" />
             <button type="button" className="link" style={{ justifySelf: "start" }} onClick={() => mudar(r.chave, r.status, document.getElementById(`obs-${r.chave}`).value)}>Salvar recado</button>
+          </div>
+          <div className="campo">
+            <label htmlFor={`rastreio-${r.chave}`}>📦 Código de rastreio dos Correios (aparece para o responsável quando a reserva está confirmada)</label>
+            <input id={`rastreio-${r.chave}`} type="text" defaultValue={r.envio?.rastreio || ""} placeholder="Ex.: AA123456789BR" maxLength={24} />
+            <button type="button" className="link" style={{ justifySelf: "start" }} disabled={busy === r.chave} onClick={() => salvarRastreio(r.chave, r.status, r.obs_fck)}>
+              {r.envio?.rastreio ? "Salvar rastreio (deixe vazio para remover)" : "Salvar rastreio"}
+            </button>
           </div>
         </section>
       ))}

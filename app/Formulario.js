@@ -43,6 +43,19 @@ async function prepararArquivo(file) {
   }
 }
 
+// Selfie: reduz para ~900px em JPEG (fica com poucos KB e segue junto com a reserva).
+async function reduzirSelfie(file) {
+  const bmp = await createImageBitmap(file);
+  const esc = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * esc);
+  c.height = Math.round(bmp.height * esc);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.82));
+  if (!blob) throw new Error("falha");
+  return new File([blob], "selfie.jpg", { type: "image/jpeg" });
+}
+
 function FichaCampeao({ c }) {
   return (
     <div className="ficha">
@@ -238,6 +251,8 @@ export default function Formulario() {
   const [arquivo, setArquivo] = useState(null);
   const [salvo, setSalvo] = useState(null);
   const [progresso, setProgresso] = useState(null);
+  const [selfie, setSelfie] = useState(null);
+  const [selfieUrl, setSelfieUrl] = useState("");
 
   // Abre uma reserva existente ou, sem argumento, uma nova em branco (sem comprovante).
   function abrirReserva(rv, dados = info) {
@@ -344,6 +359,24 @@ export default function Formulario() {
     setArquivo(novo);
   }
 
+  async function escolherSelfie(e) {
+    setErro("");
+    const novo = e.target.files?.[0];
+    e.target.value = "";
+    if (!novo) return;
+    if (!novo.type.startsWith("image/")) return setErro("A selfie deve ser uma foto (imagem).");
+    try {
+      const pronta = await reduzirSelfie(novo);
+      if (selfieUrl) URL.revokeObjectURL(selfieUrl);
+      setSelfie(pronta);
+      setSelfieUrl(URL.createObjectURL(pronta));
+    } catch {
+      setSelfie(null);
+      setSelfieUrl("");
+      setErro("Não foi possível usar essa foto. Tire a selfie de novo, em formato JPG ou PNG.");
+    }
+  }
+
   async function enviarComprovante(file) {
     setProgresso(0);
     const inicio = await fetch("/api/comprovante", {
@@ -384,6 +417,7 @@ export default function Formulario() {
     if (linhas.some((l) => !l.id)) return setErro("Há premiado sem campeão escolhido. Escolha o campeão ou remova a linha.");
     if (excesso) return setErro(`Há ${pessoasPremiadas} atletas premiados para ${pessoas} pessoa(s). Aumente a reserva.`);
     if (!arquivo && (!reserva || reenvio)) return setErro(reenvio ? "Anexe o novo comprovante de pagamento." : "Anexe o comprovante de pagamento.");
+    if (!reserva && !selfie) return setErro("Tire a selfie para confirmar que é você, o professor, enviando a reserva.");
     if (!f.aceite) return setErro("Marque a confirmação sobre a retirada dos troféus.");
     setCarregando(true);
     try {
@@ -396,6 +430,7 @@ export default function Formulario() {
         qtd_0_5: Number(f.qtd_0_5), qtd_6_10: Number(f.qtd_6_10), qtd_11: Number(f.qtd_11),
         premiados: linhas.map((l) => l.id),
       }));
+      if (selfie && !reserva) fd.append("selfie", selfie);
       const r = await fetch("/api/reserva", { method: "POST", body: fd });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.erro || (r.status === 413 ? "Arquivo grande demais. Envie um comprovante menor." : "Falha ao salvar."));
@@ -409,6 +444,8 @@ export default function Formulario() {
           : [...o.reservas, j.reserva],
       }));
       setArquivo(null);
+      setSelfie(null);
+      setSelfieUrl("");
       setEtapa("feito");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
@@ -739,6 +776,26 @@ export default function Formulario() {
           </div>
         )}
       </section>
+
+      {!reserva && !premiadosBloqueados && (
+        <section className="cartao selfie-etapa">
+          <h2><span className="passo">5</span>Confirmação de identidade</h2>
+          <p className="intro">
+            Para a FCK saber que é o professor mesmo quem está enviando a reserva, tire uma <strong>selfie agora</strong>, com o rosto bem visível.
+          </p>
+          <div className="selfie-area">
+            {selfieUrl ? <img className="selfie-previa" src={selfieUrl} alt="Prévia da sua selfie" /> : <div className="selfie-vazia" aria-hidden="true">Sua foto aparece aqui</div>}
+            <div className="selfie-acoes">
+              <label className="botao selfie-botao">
+                {selfie ? "Tirar outra selfie" : "Tirar selfie"}
+                <input type="file" accept="image/*" capture="user" onChange={escolherSelfie} hidden />
+              </label>
+              <span className="ajuda">No celular abre a câmera frontal. No computador, escolha uma foto sua tirada agora.</span>
+            </div>
+          </div>
+          <p className="ajuda">A foto é usada apenas pela FCK para conferir a identidade do professor nesta reserva.</p>
+        </section>
+      )}
 
       {!bloqueado && (
         <div className="alerta ouro">

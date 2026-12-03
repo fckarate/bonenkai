@@ -111,6 +111,16 @@ export async function POST(req) {
     }
     if (!comprovante) return erro("Anexe o comprovante de pagamento.");
 
+    // Selfie do professor: obrigatória na primeira vez da reserva; depois fica guardada.
+    let selfie = atual?.selfie || null;
+    const foto = form.get("selfie");
+    if (!pedida) {
+      if (!foto || typeof foto !== "object" || !(foto.size > 0)) return erro("Tire a selfie para confirmar que é você, o professor, enviando a reserva.");
+      if (!["image/jpeg", "image/png", "image/webp"].includes(foto.type)) return erro("A selfie deve ser uma foto JPG ou PNG.");
+      if (foto.size > 2.5 * 1024 * 1024) return erro("A selfie ficou grande demais. Tire a foto de novo.");
+      selfie = { id: await salvarComprovante(cpf, foto), enviado_em: new Date().toISOString() };
+    }
+
     const agora = new Date().toISOString();
     const reserva = {
       cpf,
@@ -129,6 +139,7 @@ export async function POST(req) {
       pessoas_premiadas: pessoasPremiadas,
       acompanhantes: pessoas - pessoasPremiadas,
       comprovante,
+      ...(selfie ? { selfie } : {}),
       status: atual && atual.status !== "recusada" ? atual.status : "pendente",
       ...(atual?.status_em ? { status_em: atual.status_em } : {}),
       obs_fck: atual?.obs_fck || "",

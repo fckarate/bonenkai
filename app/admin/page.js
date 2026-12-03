@@ -171,6 +171,11 @@ export default function Admin() {
             <a className="botao sec" href={`/api/admin/comprovante?chave=${encodeURIComponent(r.chave)}&key=${encodeURIComponent(senha)}`} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>
               Ver comprovante
             </a>
+            {r.selfie && (
+              <a className="botao sec" href={`/api/admin/selfie?chave=${encodeURIComponent(r.chave)}&key=${encodeURIComponent(senha)}`} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>
+                Ver selfie
+              </a>
+            )}
             <button className="botao" style={{ background: "var(--verde)" }} disabled={busy === r.chave || r.status === "confirmada"} onClick={() => mudar(r.chave, "confirmada", r.obs_fck)}>Confirmar pagamento</button>
             <button className="botao sec" disabled={busy === r.chave} onClick={() => mudar(r.chave, "recusada", r.obs_fck)}>Recusar</button>
             {r.status !== "pendente" && <button className="link" disabled={busy === r.chave} onClick={() => mudar(r.chave, "pendente", r.obs_fck)}>Voltar para análise</button>}

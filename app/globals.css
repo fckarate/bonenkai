@@ -454,10 +454,8 @@ body.interna .avisos { border-left: 1px solid var(--line); }
 body.interna .avisos > h2 { color: var(--vermelho); }
 body.interna.dark .avisos > h2 { color: #ff8d9a; }
 body.interna .avisos li { background: var(--bg); border-color: var(--line); }
-body.interna .avisos li > span { display: none; }
-body.interna .avisos li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: var(--vermelho); }
 
-body.interna .cartao.campeoes { border: 1px solid var(--line); box-shadow: none; background: var(--surface); }
+body.interna .cartao.campeoes { border: 1px solid var(--line); box-shadow: none; }
 body.interna .cartao.campeoes::before { height: 5px; background: var(--verde); }
 body.interna .campeoes-chamada { background: var(--bg); color: var(--text); border-color: var(--line); }
 body.interna .campeoes-chamada span { display: none; }
@@ -476,3 +474,22 @@ body.interna .medalha, body.interna .ficha .tag { background: #fff; color: var(-
 .botao-envio { width: 100%; min-height: 68px; border-radius: 12px; font-size: 22px; font-weight: 900; letter-spacing: .1em; text-align: center; text-transform: uppercase; box-shadow: 0 14px 28px -14px rgba(8,123,50,.8); }
 .botao-envio:hover:not(:disabled) { transform: translateY(-1px); }
 .acoes-envio .link { align-self: center; }
+
+/* Selfie de confirmação */
+.selfie-area { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.selfie-previa, .selfie-vazia { width: 140px; height: 140px; border-radius: 16px; object-fit: cover; border: 2px solid var(--line); flex: none; }
+.selfie-vazia { display: grid; place-items: center; text-align: center; padding: 10px; background: var(--bg); color: var(--muted); border-style: dashed; font-size: 12px; font-weight: 700; }
+.selfie-acoes { display: grid; gap: 8px; max-width: 360px; }
+.selfie-botao { display: inline-flex; justify-content: center; align-items: center; cursor: pointer; }
+
+/* Avisos compactos (com emojis) */
+body.interna .avisos { padding: 18px 20px; }
+body.interna .avisos > h2 { margin-bottom: 10px; font-size: clamp(20px, 2.4vw, 26px); }
+body.interna .avisos ul { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; }
+body.interna .avisos li { padding: 8px 12px; gap: 10px; align-items: center; }
+body.interna .avisos li > span { font-size: 18px; line-height: 1; }
+body.interna .avisos li p { font-size: 13px; line-height: 1.4; }
+
+/* Quadros dos passos: fundo verde bem clarinho */
+body.interna .cartao { background: #f1f7f2; }
+body.interna.dark .cartao { background: #1b2a24; }

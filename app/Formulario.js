@@ -654,6 +654,8 @@ export default function Formulario() {
 
   if (etapa === "lista") {
     return (
+      <div style={{ display: "grid", gap: 20 }}>
+      <div className="landing"><Convite /></div>
       <section className="cartao">
         <h2>Minhas reservas</h2>
         <div className="resumo-pessoas">
@@ -687,6 +689,7 @@ export default function Formulario() {
           <button type="button" className="link" onClick={sair}>Sair</button>
         </div>
       </section>
+      </div>
     );
   }
 

@@ -794,11 +794,11 @@ export default function Formulario({ encerradoInicial = false }) {
             <input id="cpf-fixo" type="text" value={formatarCpf(cpf)} disabled />
           </div>
           <div className="campo">
-            <label htmlFor="tel">Telefone / WhatsApp <span className="ajuda">(obrigatório)</span></label>
+            <label htmlFor="tel">Telefone / WhatsApp <span className="obrig" aria-hidden="true">*</span></label>
             <input id="tel" type="tel" autoComplete="tel" placeholder="(47) 99999-9999" value={f.responsavel_telefone} onChange={set("responsavel_telefone")} disabled={bloqueado} required />
           </div>
           <div className="campo">
-            <label htmlFor="email">E-mail <span className="ajuda">(obrigatório)</span></label>
+            <label htmlFor="email">E-mail <span className="obrig" aria-hidden="true">*</span></label>
             <input id="email" type="email" autoComplete="email" value={f.responsavel_email} onChange={set("responsavel_email")} disabled={bloqueado} required />
           </div>
           <div className="campo" style={{ gridColumn: "1 / -1" }}>

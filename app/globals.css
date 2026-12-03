@@ -610,3 +610,4 @@ body.interna.dark .convite-prazo b { color: #ffd9de; }
 .landing > .trofeu-historia .homenageados { text-align: center; }
 .landing > .trofeu-historia .historia-texto { column-count: 1; }
 .aviso-id .check { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--erro-borda); }
+.obrig { color: var(--vermelho); font-weight: 800; margin-left: 2px; }

@@ -606,3 +606,5 @@ body.interna.dark .convite-prazo b { color: #ffd9de; }
 .landing > .trofeu-historia .historia-texto { column-count: 2; column-gap: 40px; }
 .landing > .trofeu-historia .historia-texto p { break-inside: avoid-column; }
 @media (max-width: 900px) { .landing > .trofeu-historia h2 { white-space: normal; } .landing > .trofeu-historia .historia-texto { column-count: 1; } }
+.landing > .trofeu-historia h2 { text-align: center; }
+.landing > .trofeu-historia .homenageados { text-align: center; }

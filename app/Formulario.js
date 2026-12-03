@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { cpfValido, formatarCpf, soDigitos } from "@/lib/cpf";
 import {
   EVENTO, FAIXAS, MAX_POR_FAIXA, PAGAMENTO, DIVISOES, MODALIDADES,
@@ -183,6 +183,78 @@ function SelecaoCampeoes({ linhas, setLinhas, bloqueado, clubePadrao, ocupadoPor
   );
 }
 
+// Selfie pela webcam/câmera do aparelho (sem abrir o seletor de arquivos).
+function CameraSelfie({ selfie, selfieUrl, onFoto }) {
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+  const [aberta, setAberta] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [semCamera, setSemCamera] = useState(false);
+
+  const fechar = () => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setAberta(false);
+  };
+  useEffect(() => () => streamRef.current?.getTracks().forEach((t) => t.stop()), []);
+  useEffect(() => {
+    if (aberta && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      videoRef.current.play().catch(() => {});
+    }
+  }, [aberta]);
+
+  async function abrir() {
+    setMsg("");
+    if (!navigator.mediaDevices?.getUserMedia) { setSemCamera(true); return; }
+    try {
+      streamRef.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 } }, audio: false });
+      setAberta(true);
+    } catch {
+      setSemCamera(true);
+      setMsg("Não consegui abrir a câmera. Permita o acesso à câmera no navegador e tente de novo.");
+    }
+  }
+  function capturar() {
+    const v = videoRef.current;
+    if (!v?.videoWidth) return;
+    const c = document.createElement("canvas");
+    c.width = v.videoWidth;
+    c.height = v.videoHeight;
+    c.getContext("2d").drawImage(v, 0, 0);
+    c.toBlob((b) => { if (b) onFoto(new File([b], "selfie.jpg", { type: "image/jpeg" })); }, "image/jpeg", 0.9);
+    fechar();
+  }
+
+  if (aberta) {
+    return (
+      <div className="camera">
+        <video ref={videoRef} playsInline muted autoPlay className="camera-video" />
+        <div className="camera-acoes">
+          <button type="button" className="botao" onClick={capturar}>📸 Tirar foto</button>
+          <button type="button" className="link" onClick={fechar}>Cancelar</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="selfie-area">
+      {selfieUrl ? <img className="selfie-previa" src={selfieUrl} alt="Prévia da sua selfie" /> : <div className="selfie-vazia" aria-hidden="true">Sua foto aparece aqui</div>}
+      <div className="selfie-acoes">
+        <button type="button" className="botao selfie-botao" onClick={abrir}>{selfie ? "Tirar outra selfie" : "📷 Abrir câmera"}</button>
+        {semCamera && (
+          <label className="link selfie-alt">
+            Usar a câmera do celular
+            <input type="file" accept="image/*" capture="user" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onFoto(f); }} hidden />
+          </label>
+        )}
+        {msg && <span className="ajuda">{msg}</span>}
+        <span className="ajuda">A câmera abre aqui mesmo, no computador ou no celular. Permita o acesso quando o navegador pedir.</span>
+      </div>
+    </div>
+  );
+}
+
 function Convite() {
   return (
   <section className="convite" aria-labelledby="titulo-convite">
@@ -356,12 +428,9 @@ export default function Formulario() {
     setArquivo(novo);
   }
 
-  async function escolherSelfie(e) {
+  async function usarSelfie(novo) {
     setErro("");
-    const novo = e.target.files?.[0];
-    e.target.value = "";
-    if (!novo) return;
-    if (!novo.type.startsWith("image/")) return setErro("A selfie deve ser uma foto (imagem).");
+    if (!novo || !novo.type.startsWith("image/")) return setErro("A selfie deve ser uma foto (imagem).");
     try {
       const pronta = await reduzirSelfie(novo);
       if (selfieUrl) URL.revokeObjectURL(selfieUrl);
@@ -370,7 +439,7 @@ export default function Formulario() {
     } catch {
       setSelfie(null);
       setSelfieUrl("");
-      setErro("Não foi possível usar essa foto. Tire a selfie de novo, em formato JPG ou PNG.");
+      setErro("Não foi possível usar essa foto. Tire a selfie de novo.");
     }
   }
 
@@ -616,6 +685,7 @@ export default function Formulario() {
         <Convite />
         <Avisos />
       </div>
+      <h2 className="titulo-reserva">Faça sua reserva</h2>
       {reservas.length > 0 && (
         <div className="acoes" style={{ justifyContent: "space-between" }}>
           <span className="pilula ouro">{reserva ? `Reserva ${numero} de ${reservas.length}` : `Nova reserva (nº ${numero})`}</span>
@@ -780,16 +850,7 @@ export default function Formulario() {
           <p className="intro">
             Para a FCK saber que é o professor mesmo quem está enviando a reserva, tire uma <strong>selfie agora</strong>, com o rosto bem visível.
           </p>
-          <div className="selfie-area">
-            {selfieUrl ? <img className="selfie-previa" src={selfieUrl} alt="Prévia da sua selfie" /> : <div className="selfie-vazia" aria-hidden="true">Sua foto aparece aqui</div>}
-            <div className="selfie-acoes">
-              <label className="botao selfie-botao">
-                {selfie ? "Tirar outra selfie" : "Tirar selfie"}
-                <input type="file" accept="image/*" capture="user" onChange={escolherSelfie} hidden />
-              </label>
-              <span className="ajuda">No celular abre a câmera frontal. No computador, escolha uma foto sua tirada agora.</span>
-            </div>
-          </div>
+          <CameraSelfie selfie={selfie} selfieUrl={selfieUrl} onFoto={usarSelfie} />
           <p className="ajuda">A foto é usada apenas pela FCK para conferir a identidade do professor nesta reserva.</p>
         </section>
       )}

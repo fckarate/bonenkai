@@ -500,3 +500,16 @@ body.interna .convite-texto { max-width: 760px; color: var(--text); font-size: 1
 body.interna .convite-texto b { font-weight: 800; text-decoration: underline; text-decoration-color: var(--verde); text-decoration-thickness: 3px; text-underline-offset: 4px; }
 body.interna .avisos > h2 { text-align: center; }
 body.interna .avisos ul { grid-template-columns: 1fr; max-width: 820px; margin-inline: auto; }
+
+/* Títulos grandes e centralizados (pós-login) */
+body.interna .convite h2 { font: italic 900 clamp(44px, 8vw, 88px)/.95 "Barlow Condensed", sans-serif; letter-spacing: -.02em; color: var(--verde); }
+body.interna.dark .convite h2 { color: #8cdaa7; }
+body.interna .avisos > h2 { font-size: clamp(30px, 4.4vw, 46px); }
+.titulo-reserva { display: none; }
+body.interna .titulo-reserva { display: block; margin: 34px 0 6px; text-align: center; font: 800 clamp(34px, 5vw, 56px)/1 "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--text); }
+
+/* Câmera da selfie */
+.camera { display: grid; gap: 12px; justify-items: center; }
+.camera-video { width: min(100%, 420px); aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; background: #000; transform: scaleX(-1); border: 2px solid var(--line); }
+.camera-acoes { display: flex; gap: 14px; align-items: center; }
+.selfie-alt { cursor: pointer; text-align: center; }

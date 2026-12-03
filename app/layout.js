@@ -2,7 +2,7 @@ import "./globals.css";
 import { EVENTO } from "@/lib/evento";
 
 export const metadata = {
-  title: "BONENKAI 2026 · FEDERAÇÃO CATARINENSE DE KARATÊ",
+  title: "RESERVAS · BONENKAI FCK 2026 · FEDERAÇÃO CATARINENSE DE KARATÊ",
   description: "Reserva e confirmação para o Bonenkai 2026 da Federação Catarinense de Karatê — Troféu Mérito Esportivo e Jantar Dançante.",
   icons: { icon: "/logo-fck.svg" },
 };

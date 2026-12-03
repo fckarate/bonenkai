@@ -399,3 +399,4 @@ body.dark .avisos > h2 { color: var(--red); }
 .cartao.campeoes .premiado { background: var(--surface); border: 1px solid var(--ouro-borda); border-left: 5px solid var(--dourado); border-radius: 10px; }
 .botao.ouro-botao { background: var(--dourado); color: #2b1d00; border: 0; font-weight: 800; }
 .botao.ouro-botao:hover { background: #a87b10; color: #fff; }
+.acesso-cartao .acesso-sub { margin: -8px 0 0; font: 800 12px Barlow, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #f6d365; }

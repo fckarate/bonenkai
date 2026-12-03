@@ -395,7 +395,7 @@ export default function Formulario() {
             <span className="hero-selo">Troféu Durci Nascimento · Mérito Esportivo</span>
             <h1 id="titulo-evento">{EVENTO.nome}</h1>
             <p className="hero-sub">{EVENTO.subtitulo}</p>
-            <p className="hero-texto">{EVENTO.reservas}</p>
+            <p className="hero-texto"><b>Página de reservas.</b> Reserve o seu lugar e o de quem vai com você: atletas premiados, familiares, acompanhantes e demais convidados.</p>
             <ul className="hero-info">
               <li><span className="ico" aria-hidden="true">📅</span><div><b>{EVENTO.data}</b><small>Data do evento</small></div></li>
               <li><span className="ico" aria-hidden="true">🕠</span><div><b>{EVENTO.recepcao.replace("Recepção a partir das ", "")}</b><small>Recepção dos convidados</small></div></li>
@@ -449,7 +449,8 @@ export default function Formulario() {
           <aside className="landing-lado">
             <form className="acesso-cartao" onSubmit={acessar}>
               <span className="prazo-pill">⏳ Reservas até 10/12/2026</span>
-              <h2>Acesso pelo CPF</h2>
+              <h2>Faça sua reserva</h2>
+              <p className="acesso-sub">Página de reservas · acesso pelo CPF</p>
               <p className="acesso-orientacao" id="acesso-orientacao">
                 Acesso apenas para o professor principal do clube vinculado à FCK e previamente cadastrado pela Federação.
               </p>

@@ -1,6 +1,6 @@
 import { soDigitos, cpfValido } from "@/lib/cpf";
 import { professorPorCpf, MSG_ACESSO } from "@/lib/professores";
-import { prazoEncerrado, MSG_PRAZO } from "@/lib/evento";
+import { prazoEncerrado, MSG_PRAZO, MSG_SEM_ALTERACAO } from "@/lib/evento";
 import { lerReserva } from "@/lib/store";
 import { d1 } from "@/lib/d1";
 import { criarEnvio, lerEnvio } from "@/lib/comprovante-upload";
@@ -21,7 +21,7 @@ export async function POST(req) {
     const chave = String((inicio ? entrada.chave : entrada.get("chave")) || "").slice(0, 80);
     const reserva = chave ? await lerReserva(chave) : null;
     if (reserva && reserva.cpf !== cpf) return erro("Reserva não encontrada.", 404);
-    if (reserva?.status === "confirmada") return erro("A reserva já foi confirmada. Para alterar, entre em contato com a FCK.", 409);
+    if (reserva && reserva.status !== "recusada") return erro(MSG_SEM_ALTERACAO, 409);
 
     if (inicio) {
       if (!TIPOS_COMPROVANTE[entrada.tipo]) return erro("Envie uma imagem ou um arquivo PDF.");

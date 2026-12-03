@@ -18,7 +18,7 @@ export async function POST(req) {
     const minhas = todas.filter((r) => r.cpf === cpf).sort((a, b) => (a.criado_em < b.criado_em ? -1 : 1));
     const tomados = todas
       .filter((r) => r.cpf !== cpf && r.status !== "cancelada")
-      .flatMap((r) => (r.premiados || []).map((p) => p.id));
+      .flatMap((r) => (r.premiados || []).map(({ id, name, mod }) => ({ id, name, mod })));
     return Response.json({
       professor,
       prazo: prazoFinal().toISOString(),

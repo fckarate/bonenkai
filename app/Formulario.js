@@ -6,7 +6,7 @@ import {
   FAIXAS, MAX_POR_FAIXA, PAGAMENTO, DIVISOES, MODALIDADES,
   calcularTotal, brl, rotuloDivisao,
 } from "@/lib/evento";
-import { CAMPEOES, CAMPEAO_POR_ID, chavePessoa, chaveClube, clubeDaAssociacao } from "@/lib/campeoes";
+import { CAMPEOES, CAMPEAO_POR_ID, chavePessoa, mesmoPremiado, chaveClube, clubeDaAssociacao } from "@/lib/campeoes";
 import { MAX_COMPROVANTE_MB, MAX_COMPROVANTE_BYTES } from "@/lib/comprovante-regras";
 import "./premiados.css";
 
@@ -61,8 +61,16 @@ function FichaCampeao({ c }) {
   );
 }
 
-function LinhaPremiado({ n, linha, onChange, onRemover, tomados, usadosAqui, bloqueado, clubePadrao }) {
+function LinhaPremiado({ n, linha, onChange, onRemover, ocupadoPor, usadosAqui, bloqueado, clubePadrao }) {
   const [busca, setBusca] = useState("");
+  const [aviso, setAviso] = useState("");
+
+  function escolher(id) {
+    const c = CAMPEAO_POR_ID[id];
+    const onde = c ? ocupadoPor(c) : "";
+    setAviso(onde ? `${c.name} ${onde}` : "");
+    onChange({ ...linha, id: onde ? "" : id });
+  }
   const clube = clubePadrao;
   const modalidades = linha.div === "E" ? MODALIDADES.filter((m) => m !== "Kata Equipe") : MODALIDADES;
   const lista = useMemo(() => {
@@ -108,24 +116,25 @@ function LinhaPremiado({ n, linha, onChange, onRemover, tomados, usadosAqui, blo
               onChange={(e) => setBusca(e.target.value)} aria-label="Filtrar campeões" />
           )}
           <select id={`cmp-${linha.k}`} value={linha.id} disabled={bloqueado || !linha.mod}
-            onChange={(e) => onChange({ ...linha, id: e.target.value })}>
+            onChange={(e) => escolher(e.target.value)}>
             <option value="">{!linha.mod ? "Escolha o ranking e a modalidade" : lista.length ? `Escolha entre ${lista.length} campeões…` : "Nenhum campeão com esse filtro"}</option>
             {sel && !lista.some((c) => c.id === sel.id) && (
               <option value={sel.id}>{sel.name} — Cód. {sel.code}</option>
             )}
             {lista.map((c) => {
-              const ocupado = tomados.has(c.id);
+              const onde = ocupadoPor(c);
               const repetido = usadosAqui.has(c.id) && c.id !== linha.id;
               return (
-                <option key={c.id} value={c.id} disabled={ocupado || repetido}>
+                <option key={c.id} value={c.id} disabled={repetido}>
                   {c.name} — Cód. {c.code} · {c.cat} · {c.assoc}
-                  {ocupado ? " (já reservado)" : repetido ? " (já incluído)" : ""}
+                  {onde && !bloqueado ? " (já está em outra reserva)" : repetido ? " (já incluído)" : ""}
                 </option>
               );
             })}
           </select>
         </div>
       </div>
+      {aviso && <div className="alerta erro" role="alert">{aviso}</div>}
       {sel && <FichaCampeao c={sel} />}
     </div>
   );
@@ -188,7 +197,7 @@ export default function Formulario() {
       const r = await fetch("/api/acesso", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cpf }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.erro || "Falha ao consultar.");
-      const dados = { ...j, reservas: j.reservas || [], tomados: new Set(j.tomados || []) };
+      const dados = { ...j, reservas: j.reservas || [], tomados: j.tomados || [] };
       setInfo(dados);
       if (dados.reservas.length || dados.encerrado) setEtapa("lista");
       else abrirReserva(null, dados);
@@ -203,12 +212,19 @@ export default function Formulario() {
   const reservas = info?.reservas || [];
   const ativas = reservas.filter((r) => r.status !== "cancelada").length;
   const numero = reserva ? reservas.findIndex((r) => r.chave === reserva.chave) + 1 : reservas.length + 1;
-  // Campeões indisponíveis: os de outros clubes/CPFs e os das minhas outras reservas ativas.
-  const tomados = new Set([
-    ...(info?.tomados || []),
-    ...reservas.filter((r) => r.chave !== reserva?.chave && r.status !== "cancelada").flatMap((r) => (r.premiados || []).map((p) => p.id)),
-  ]);
-  const bloqueado = Boolean(info?.encerrado || reserva?.status === "confirmada");
+  // Diz onde o atleta (ou o troféu) já está; "" quando está livre.
+  function ocupadoPor(c) {
+    const i = reservas.findIndex((r) => r.chave !== reserva?.chave && r.status !== "cancelada"
+      && (r.premiados || []).some((p) => mesmoPremiado(p, c)));
+    if (i >= 0) return `já está na sua Reserva ${i + 1} (${reservas[i].protocolo}). O mesmo atleta não pode ser incluído em outra reserva.`;
+    if ((info?.tomados || []).some((p) => mesmoPremiado(p, c)))
+      return "já foi incluído em outra reserva. Fale com a FCK se houver engano.";
+    return "";
+  }
+  // Reserva enviada é só para consulta; se a FCK recusar o pagamento, aceita apenas novo comprovante.
+  const bloqueado = Boolean(info?.encerrado || reserva);
+  const reenvio = Boolean(!info?.encerrado && reserva?.status === "recusada");
+  const podeEnviar = !bloqueado || reenvio;
   const total = f ? calcularTotal(f) : 0;
   const pessoas = f ? FAIXAS.reduce((s, x) => s + Number(f[x.chave] || 0), 0) : 0;
   const selecionados = linhas.map((l) => CAMPEAO_POR_ID[l.id]).filter(Boolean);
@@ -271,7 +287,7 @@ export default function Formulario() {
     if (pessoas < 1) return setErro("Escolha a quantidade de pessoas da reserva.");
     if (linhas.some((l) => !l.id)) return setErro("Há premiado sem campeão escolhido. Escolha o campeão ou remova a linha.");
     if (excesso) return setErro(`Há ${pessoasPremiadas} atletas premiados para ${pessoas} pessoa(s). Aumente a reserva.`);
-    if (!arquivo && !reserva?.tem_comprovante) return setErro("Anexe o comprovante de pagamento.");
+    if (!arquivo) return setErro(reenvio ? "Anexe o novo comprovante de pagamento." : "Anexe o comprovante de pagamento.");
     if (!f.aceite) return setErro("Marque a confirmação sobre a retirada dos troféus.");
     setCarregando(true);
     try {
@@ -353,7 +369,7 @@ export default function Formulario() {
         <h2>Reserva enviada</h2>
         <div className="alerta ok">
           <strong>Recebemos sua reserva e o comprovante.</strong>
-          A FCK vai conferir o pagamento. Use o mesmo CPF para consultar a situação ou fazer ajustes até 10/12.
+          A FCK vai conferir o pagamento. Use o mesmo CPF para consultar a situação. A reserva enviada não pode ser alterada.
         </div>
         <div>
           <div className="rotulo">Protocolo</div>
@@ -375,7 +391,7 @@ export default function Formulario() {
         </div>
         <div className="acoes">
           <button className="botao" onClick={verLista}>Ver minhas reservas ({ativas})</button>
-          <button className="botao sec" onClick={() => abrirReserva(salvo)}>Ver ou alterar esta reserva</button>
+          <button className="botao sec" onClick={() => abrirReserva(salvo)}>Ver esta reserva</button>
           <button className="link" onClick={sair}>Sair</button>
         </div>
       </section>
@@ -391,7 +407,7 @@ export default function Formulario() {
           <span className="pilula">{clubePadrao}</span>
         </div>
         <p className="subtitulo-etapa">
-          Para corrigir uma reserva já enviada, use “Ver ou alterar”. Faça uma nova reserva somente quando houver um novo pagamento, com o respectivo comprovante.
+          Reserva enviada não pode ser alterada. Para incluir mais pessoas, faça uma nova reserva, com o pagamento e o comprovante correspondentes. Em caso de erro, fale com a FCK.
         </p>
         {info.encerrado && <div className="alerta erro">O prazo terminou em 10/12/2026. As reservas estão somente para consulta.</div>}
         {reservas.length === 0 && <p style={{ margin: 0 }}>Nenhuma reserva feita.</p>}
@@ -408,7 +424,7 @@ export default function Formulario() {
               <span className="pilula">{r.pessoas} pessoa(s)</span>
               <span className="pilula">Total {brl(r.valor_total)}</span>
             </div>
-            <div><button type="button" className="botao sec" onClick={() => abrirReserva(r)}>Ver ou alterar</button></div>
+            <div><button type="button" className="botao sec" onClick={() => abrirReserva(r)}>{r.status === "recusada" && !info.encerrado ? "Enviar novo comprovante" : "Ver reserva"}</button></div>
           </div>
         ))}
         <div className="acoes">
@@ -437,7 +453,7 @@ export default function Formulario() {
             <span className={`status ${reserva.status}`}>{ROTULO_STATUS[reserva.status] || reserva.status}</span>
           </div>
           {reserva.status === "confirmada" && (
-            <div className="alerta ok">Pagamento conferido pela FCK. Para mudar algo agora, fale com a Federação.</div>
+            <div className="alerta ok">Pagamento conferido pela FCK.</div>
           )}
           {reserva.status === "recusada" && (
             <div className="alerta erro">
@@ -449,6 +465,13 @@ export default function Formulario() {
         </div>
       )}
       {info?.encerrado && <div className="alerta erro">O prazo terminou em 10/12/2026. A reserva está somente para consulta.</div>}
+      {reserva && !info?.encerrado && (
+        <div className="alerta info">
+          {reenvio
+            ? "As quantidades e os atletas não mudam. Anexe somente o novo comprovante, no passo 4."
+            : "Reserva enviada não pode ser alterada. Em caso de erro, fale com a FCK."}
+        </div>
+      )}
 
       <section className="cartao">
         <h2><span className="passo">1</span>Responsável pela reserva</h2>
@@ -512,7 +535,7 @@ export default function Formulario() {
         </p>
         {linhas.map((l, i) => (
           <LinhaPremiado key={l.k} n={i + 1} linha={l} bloqueado={bloqueado}
-            tomados={tomados} usadosAqui={usadosAqui} clubePadrao={clubePadrao}
+            ocupadoPor={ocupadoPor} usadosAqui={usadosAqui} clubePadrao={clubePadrao}
             onChange={(nl) => setLinhas((ls) => ls.map((x) => (x.k === l.k ? nl : x)))}
             onRemover={() => setLinhas((ls) => ls.filter((x) => x.k !== l.k))} />
         ))}
@@ -562,15 +585,15 @@ export default function Formulario() {
         </p>
         <div className={`upload comprovante-upload ${arquivo || reserva?.tem_comprovante ? "tem" : ""}`}>
           <div className="campo">
-            <label className="comprovante-seletor" htmlFor="comp">{arquivo || reserva?.tem_comprovante ? "Selecionar outro arquivo" : "Selecionar comprovante de pagamento"}</label>
-            <input id="comp" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.pdf,.heic,.heif" disabled={bloqueado || carregando}
+            <label className="comprovante-seletor" htmlFor="comp">{!podeEnviar ? "Comprovante de pagamento" : reenvio ? "Selecionar novo comprovante" : arquivo ? "Selecionar outro arquivo" : "Selecionar comprovante de pagamento"}</label>
+            <input id="comp" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.pdf,.heic,.heif" disabled={!podeEnviar || carregando}
               onChange={escolherArquivo} aria-describedby="comp-ajuda" />
             <span id="comp-ajuda" className="ajuda">Uma imagem ou um PDF de até {MAX_COMPROVANTE_MB} MB. O PDF pode ter várias páginas, dentro desse limite.</span>
           </div>
           {(arquivo || reserva?.tem_comprovante) && (
             <div className="arq">
               {arquivo ? `Arquivo selecionado: ${arquivo.name}` : `Comprovante já anexado: ${reserva.comprovante_nome}`}
-              <div className="ajuda">{arquivo ? `${(arquivo.size / 1024 / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} MB` : "Um novo arquivo substitui o comprovante anterior."}</div>
+              <div className="ajuda">{arquivo ? `${(arquivo.size / 1024 / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} MB` : (reenvio ? "Selecione o novo comprovante." : "Comprovante enviado com a reserva.")}</div>
             </div>
           )}
         </div>
@@ -582,11 +605,17 @@ export default function Formulario() {
         )}
       </section>
 
+      {!bloqueado && (
+        <div className="alerta ouro">
+          <strong>Confira antes de enviar</strong>
+          Depois do envio, a reserva não pode ser alterada. Verifique as quantidades, os atletas e o valor pago.
+        </div>
+      )}
       {erro && <div className="alerta erro" role="alert">{erro}</div>}
       <div className="acoes">
-        {!bloqueado && (
+        {podeEnviar && (
           <button className="botao grande" disabled={carregando}>
-            {carregando ? "Enviando…" : reserva ? "Salvar alterações" : "Enviar reserva"}
+            {carregando ? "Enviando…" : reenvio ? "Enviar novo comprovante" : "Enviar reserva"}
           </button>
         )}
         <button type="button" className="link" onClick={sair}>Sair</button>

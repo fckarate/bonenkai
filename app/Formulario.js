@@ -561,7 +561,9 @@ export default function Formulario({ encerradoInicial = false }) {
     if (!f.associacao.trim()) return setErro("Informe a associação.");
     if (pessoas < 1) return setErro("Escolha a quantidade de pessoas da reserva.");
     if (linhas.some((l) => !l.id)) return setErro("Há premiado sem campeão escolhido. Escolha o campeão ou remova a linha.");
-    if (excesso) return setErro(`Há ${pessoasPremiadas} atletas premiados para ${pessoas} pessoa(s). Aumente a reserva.`);
+    if (excesso) return setErro(reserva
+      ? `Há mais atletas premiados (${pessoasPremiadas}) do que pessoas nesta reserva (${pessoas}). Para incluir mais pessoas, faça uma nova reserva.`
+      : `Há ${pessoasPremiadas} atletas premiados para ${pessoas} pessoa(s). Aumente a quantidade de pessoas no passo 2.`);
     if (!arquivo && (!reserva || reenvio)) return setErro(reenvio ? "Anexe o novo comprovante de pagamento." : "Anexe o comprovante de pagamento.");
     if (!reserva && !selfie) return setErro("Tire a selfie para confirmar que é você, o professor, enviando a reserva.");
     if (linhas.length > 0 && !f.aceite) return setErro("Marque a confirmação sobre a retirada dos troféus.");
@@ -923,7 +925,9 @@ export default function Formulario({ encerradoInicial = false }) {
           <span className="pilula">{acompanhantes} acompanhante(s)</span>
           {equipes > 0 && <span className="pilula">{equipes} de equipe</span>}
         </div>
-        {excesso && <div className="alerta erro">Há mais atletas premiados do que pessoas na reserva. Aumente as quantidades no passo 2.</div>}
+        {excesso && <div className="alerta erro">{reserva
+          ? "Há mais atletas premiados do que pessoas nesta reserva. Para incluir mais pessoas, faça uma nova reserva."
+          : "Há mais atletas premiados do que pessoas na reserva. Aumente as quantidades no passo 2."}</div>}
         <p style={{ margin: 0, fontSize: 13, color: "var(--cinza-600)" }}>
           Cada título marcado vale um troféu. O atleta com mais de um troféu ocupa um só lugar no jantar. Troféu de Kata Equipe é recebido por um atleta da equipe presente na reserva.
         </p>

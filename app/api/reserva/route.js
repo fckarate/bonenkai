@@ -92,7 +92,9 @@ export async function POST(req) {
       .flatMap((r) => (r.premiados || []).map(chavePessoa)));
     const pessoasPremiadas = new Set(premiados.map(chavePessoa).filter((k) => k && !comLugar.has(k))).size;
     if (pessoasPremiadas > pessoas)
-      return erro(`Há ${pessoasPremiadas} atletas premiados, mas só ${pessoas} pessoa(s) na reserva. Aumente a quantidade de pessoas.`);
+      return erro(pedida
+        ? `Há mais atletas premiados (${pessoasPremiadas}) do que pessoas nesta reserva (${pessoas}). Para incluir mais pessoas, faça uma nova reserva.`
+        : `Há ${pessoasPremiadas} atletas premiados, mas só ${pessoas} pessoa(s) na reserva. Aumente a quantidade de pessoas.`);
 
     let comprovante = atual?.comprovante || null;
     const temArquivo = arquivo && typeof arquivo === "object" && arquivo.size > 0;

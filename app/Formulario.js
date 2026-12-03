@@ -211,7 +211,7 @@ export default function Formulario() {
     const contato = rv || dados.reservas[dados.reservas.length - 1];
     setReservaAtual(rv);
     setF({
-      responsavel_nome: contato?.responsavel_nome || dados.professor?.nome || "",
+      responsavel_nome: dados.professor?.nome || contato?.responsavel_nome || "",
       responsavel_telefone: contato?.responsavel_telefone || "",
       responsavel_email: contato?.responsavel_email || "",
       associacao: clubeDaAssociacao(dados.professor?.associacao),
@@ -589,8 +589,8 @@ export default function Formulario() {
         <h2><span className="passo">1</span>Responsável pela reserva</h2>
         <div className="grade">
           <div className="campo">
-            <label htmlFor="nome">Nome completo</label>
-            <input id="nome" type="text" autoComplete="name" value={f.responsavel_nome} onChange={set("responsavel_nome")} disabled={bloqueado} />
+            <label htmlFor="nome">Nome completo <span className="trava">🔒 preenchido pela FCK</span></label>
+            <input id="nome" className="travado" type="text" value={f.responsavel_nome} disabled aria-disabled="true" />
           </div>
           <div className="campo">
             <label htmlFor="cpf-fixo">CPF</label>
@@ -606,7 +606,7 @@ export default function Formulario() {
           </div>
           <div className="campo" style={{ gridColumn: "1 / -1" }}>
             <label htmlFor="assoc">Clube / associação <span className="trava">🔒 preenchido pela FCK</span></label>
-            <input id="assoc" className="travado" type="text" value={clubePadrao} readOnly aria-readonly="true" />
+            <input id="assoc" className="travado" type="text" value={clubePadrao} disabled aria-disabled="true" />
             <span className="ajuda">Vem do seu cadastro na FCK e não pode ser alterado. Se estiver errado, fale com a Federação.</span>
           </div>
         </div>

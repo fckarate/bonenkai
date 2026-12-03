@@ -43,7 +43,7 @@ export async function POST(req) {
       if (atual.status !== "recusada" && temNovo) return erro(MSG_SEM_ALTERACAO, 409);
       for (const k of ["responsavel_nome", "responsavel_telefone", "responsavel_email", ...FAIXAS.map((f) => f.chave)]) d[k] = atual[k];
     }
-    const nome = texto(d.responsavel_nome);
+    const nome = texto(professor.nome || d.responsavel_nome);
     const telefone = texto(d.responsavel_telefone, 40);
     const email = texto(d.responsavel_email, 120);
     const associacao = clubeDaAssociacao(professor.associacao);

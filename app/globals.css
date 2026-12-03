@@ -428,3 +428,45 @@ input.travado { background: var(--bg); color: var(--text); font-weight: 800; bor
 .escolhidos ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .escolhidos li { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 13px; font-weight: 600; }
 .vazio-campeoes { margin: 0; padding: 14px; border-radius: 10px; background: var(--bg); border: 1px dashed var(--line); color: var(--muted); font-size: 14px; font-weight: 600; text-transform: none; }
+
+/* ===== Páginas internas (depois do CPF): paleta neutra + verde e azul; vermelho só no que é importante ===== */
+body.interna { --dourado: var(--verde); --ouro-claro: #eef3ef; --ouro-borda: #cdd8d0; --ouro-texto: #26332a; }
+body.interna.dark { --ouro-claro: #222e39; --ouro-borda: #35424f; --ouro-texto: #d6dee6; }
+body.interna .campo label, body.interna .rotulo { color: var(--text); }
+body.interna .cartao > h2 .passo { background: var(--verde); }
+body.interna .link { color: var(--azul); }
+body.interna.dark .link { color: #8fb0ff; }
+body.interna .protocolo { color: var(--azul); }
+body.interna.dark .protocolo { color: #8fb0ff; }
+body.interna .bloco > h2 { color: var(--text); }
+
+body.interna .convite { border-top: 6px solid var(--verde); box-shadow: none; }
+body.interna .convite-selo { background: var(--bg); border-color: var(--line); color: var(--muted); }
+body.interna .convite-destaque { color: var(--text); }
+body.interna .convite-destaque b { color: var(--azul); }
+body.interna.dark .convite-destaque b { color: #8fb0ff; }
+body.interna .convite-itens .convite-prazo { background: var(--bg); border-color: var(--erro-borda); }
+body.interna .convite-prazo small, body.interna .convite-prazo span { color: var(--muted); }
+body.interna .convite-prazo b { color: var(--vermelho); }
+body.interna.dark .convite-prazo b { color: #ff8d9a; }
+
+body.interna .avisos { border-left: 1px solid var(--line); }
+body.interna .avisos > h2 { color: var(--vermelho); }
+body.interna.dark .avisos > h2 { color: #ff8d9a; }
+body.interna .avisos li { background: var(--bg); border-color: var(--line); }
+body.interna .avisos li > span { display: none; }
+body.interna .avisos li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: var(--vermelho); }
+
+body.interna .cartao.campeoes { border: 1px solid var(--line); box-shadow: none; background: var(--surface); }
+body.interna .cartao.campeoes::before { height: 5px; background: var(--verde); }
+body.interna .campeoes-chamada { background: var(--bg); color: var(--text); border-color: var(--line); }
+body.interna .campeoes-chamada span { display: none; }
+body.interna .campeoes-chamada p { font-weight: 600; }
+body.interna .titulo.marcado { background: var(--verde-claro); border-color: var(--verde); }
+body.interna .titulo input { accent-color: var(--verde); }
+body.interna .aba.ativa { background: var(--verde); border-color: var(--verde); color: #fff; }
+body.interna .aba-n { background: #fff; color: var(--verde-esc); }
+body.interna .escolhidos { background: var(--bg); border: 1px dashed var(--line); color: var(--text); }
+body.interna .botao.ouro-botao { background: var(--verde); color: #fff; }
+body.interna .ficha { background: var(--verde-esc); }
+body.interna .medalha, body.interna .ficha .tag { background: #fff; color: var(--verde-esc); }

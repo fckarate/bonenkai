@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { cpfValido, formatarCpf, soDigitos } from "@/lib/cpf";
 import {
   EVENTO, FAIXAS, MAX_POR_FAIXA, PAGAMENTO, DIVISOES, MODALIDADES,
@@ -223,6 +223,10 @@ const novaLinha = (p = {}) => ({ k: ++contador, div: p.div || "", mod: p.mod || 
 
 export default function Formulario() {
   const [etapa, setEtapa] = useState("cpf"); // cpf | lista | form | feito
+  useEffect(() => {
+    document.body.classList.toggle("interna", etapa !== "cpf");
+    return () => document.body.classList.remove("interna");
+  }, [etapa]);
   const [soPremiados, setSoPremiados] = useState(false);
   const [reservaAtual, setReservaAtual] = useState(null); // null = nova reserva
   const [cpf, setCpf] = useState("");

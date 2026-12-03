@@ -605,9 +605,9 @@ export default function Formulario() {
             <input id="email" type="email" autoComplete="email" value={f.responsavel_email} onChange={set("responsavel_email")} disabled={bloqueado} />
           </div>
           <div className="campo" style={{ gridColumn: "1 / -1" }}>
-            <label htmlFor="assoc">Associação</label>
-            <input id="assoc" type="text" value={clubePadrao} readOnly />
-            <span className="ajuda">Clube vinculado ao seu cadastro na FCK, preenchido automaticamente.</span>
+            <label htmlFor="assoc">Clube / associação <span className="trava">🔒 preenchido pela FCK</span></label>
+            <input id="assoc" className="travado" type="text" value={clubePadrao} readOnly aria-readonly="true" />
+            <span className="ajuda">Vem do seu cadastro na FCK e não pode ser alterado. Se estiver errado, fale com a Federação.</span>
           </div>
         </div>
       </section>

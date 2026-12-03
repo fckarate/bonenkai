@@ -400,3 +400,6 @@ body.dark .avisos > h2 { color: var(--red); }
 .botao.ouro-botao { background: var(--dourado); color: #2b1d00; border: 0; font-weight: 800; }
 .botao.ouro-botao:hover { background: #a87b10; color: #fff; }
 .acesso-cartao .acesso-sub { margin: -8px 0 0; font: 800 12px Barlow, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #f6d365; }
+
+input.travado { background: var(--bg); color: var(--text); font-weight: 800; border-style: dashed; cursor: not-allowed; }
+.campo label .trava { margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: var(--ouro-claro); border: 1px solid var(--ouro-borda); color: var(--ouro-texto); font-size: 10px; font-weight: 800; letter-spacing: .06em; }

@@ -1,17 +1,16 @@
 import { soDigitos, cpfValido } from "@/lib/cpf";
 import { lerReserva, salvarReserva, salvarComprovante, todasReservas, apagar } from "@/lib/store";
 import { FAIXAS, MAX_POR_FAIXA, calcularTotal, prazoEncerrado, MSG_PRAZO } from "@/lib/evento";
-import { CAMPEAO_POR_ID, chavePessoa } from "@/lib/campeoes";
+import { CAMPEAO_POR_ID, chavePessoa, chaveClube, clubeDaAssociacao } from "@/lib/campeoes";
 import { publica } from "@/lib/publica";
 import { professorPorCpf, MSG_ACESSO } from "@/lib/professores";
+import { lerEnvio, envioCompleto } from "@/lib/comprovante-upload";
+import { TIPOS_COMPROVANTE } from "@/lib/comprovante-regras";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const TIPOS = {
-  "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp",
-  "image/heic": "heic", "image/heif": "heif", "application/pdf": "pdf",
-};
+const TIPOS = TIPOS_COMPROVANTE;
 const MAX_BYTES = 3.5 * 1024 * 1024;
 const erro = (msg, status = 400) => Response.json({ erro: msg }, { status });
 const texto = (v, max = 200) => String(v ?? "").trim().slice(0, max);
@@ -23,14 +22,17 @@ export async function POST(req) {
     let d;
     try { d = JSON.parse(form.get("dados") || "{}"); } catch { return erro("Dados inválidos."); }
     const arquivo = form.get("comprovante");
+    if (form.getAll("comprovante").length > 1 || (arquivo && d.comprovante_token))
+      return erro("Anexe apenas um arquivo. Se houver vários comprovantes, reúna todos em um único PDF.");
 
     const cpf = soDigitos(d.cpf);
     if (!cpfValido(cpf)) return erro("CPF inválido.");
-    if (!(await professorPorCpf(cpf))) return erro(MSG_ACESSO, 403);
+    const professor = await professorPorCpf(cpf);
+    if (!professor) return erro(MSG_ACESSO, 403);
     const nome = texto(d.responsavel_nome);
     const telefone = texto(d.responsavel_telefone, 40);
     const email = texto(d.responsavel_email, 120);
-    const associacao = texto(d.associacao);
+    const associacao = clubeDaAssociacao(professor.associacao);
     if (nome.length < 3) return erro("Informe o nome completo do responsável pela reserva.");
     if (soDigitos(telefone).length < 10) return erro("Informe um telefone/WhatsApp com DDD.");
     if (!associacao) return erro("Informe a associação.");
@@ -50,6 +52,8 @@ export async function POST(req) {
     for (const id of ids) {
       const c = CAMPEAO_POR_ID[id];
       if (!c) return erro("Um dos campeões selecionados não consta no ranking. Recarregue a página.");
+      if (chaveClube(c.assoc) !== chaveClube(associacao))
+        return erro("Selecione apenas atletas do clube vinculado ao seu cadastro na FCK.", 403);
       premiados.push(c);
     }
     const pessoasPremiadas = new Set(premiados.map(chavePessoa).filter(Boolean)).size;
@@ -69,12 +73,16 @@ export async function POST(req) {
 
     let comprovante = atual?.comprovante || null;
     const temArquivo = arquivo && typeof arquivo === "object" && arquivo.size > 0;
-    if (temArquivo) {
+    if (d.comprovante_token) {
+      const envio = lerEnvio(d.comprovante_token, cpf);
+      if (!envio || !(await envioCompleto(envio)))
+        return erro("O envio do comprovante está incompleto ou expirou. Selecione o arquivo e envie novamente.");
+      comprovante = { id: envio.id, nome: envio.nome, tipo: envio.tipo, enviado_em: new Date().toISOString() };
+    } else if (temArquivo) {
       const ext = TIPOS[arquivo.type];
       if (!ext) return erro("O comprovante deve ser imagem (JPG, PNG, HEIC) ou PDF.");
-      if (arquivo.size > MAX_BYTES) return erro("O comprovante passa de 3,5 MB. Envie uma foto ou PDF menor.");
+      if (arquivo.size > MAX_BYTES) return erro("Atualize a página para enviar um comprovante de até 20 MB.");
       const id = await salvarComprovante(cpf, arquivo);
-      if (comprovante?.id) await apagar(comprovante.id);
       comprovante = { id, nome: texto(arquivo.name, 120) || `comprovante.${ext}`, tipo: arquivo.type, enviado_em: new Date().toISOString() };
     }
     if (!comprovante) return erro("Anexe o comprovante de pagamento.");
@@ -102,6 +110,7 @@ export async function POST(req) {
       user_agent: texto(req.headers.get("user-agent"), 300),
     };
     await salvarReserva(reserva);
+    if (atual?.comprovante?.id && atual.comprovante.id !== comprovante.id) await apagar(atual.comprovante.id);
     return Response.json({ ok: true, reserva: publica(reserva) });
   } catch (e) {
     return erro("Não foi possível salvar agora. Tente de novo em instantes.", 500);

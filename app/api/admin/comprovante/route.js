@@ -13,7 +13,15 @@ export async function GET(req) {
   const f = await abrirComprovante(r.comprovante.id);
   if (!f) return new Response("Comprovante não encontrado.", { status: 404 });
   const nome = encodeURIComponent(r.comprovante.nome || "comprovante");
-  return new Response(f.bytes, {
+  let posicao = 0;
+  const stream = new ReadableStream({
+    pull(controller) {
+      if (posicao >= f.bytes.length) return controller.close();
+      controller.enqueue(f.bytes.subarray(posicao, posicao + 65536));
+      posicao += 65536;
+    },
+  });
+  return new Response(stream, {
     headers: {
       "Content-Type": r.comprovante.tipo || f.mime,
       "Content-Disposition": `inline; filename*=UTF-8''${nome}`,

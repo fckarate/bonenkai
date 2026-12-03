@@ -6,7 +6,8 @@ import {
   FAIXAS, MAX_POR_FAIXA, PAGAMENTO, DIVISOES, MODALIDADES,
   calcularTotal, brl, rotuloDivisao,
 } from "@/lib/evento";
-import { CAMPEOES, CAMPEAO_POR_ID, ASSOCIACOES, chavePessoa, chaveClube } from "@/lib/campeoes";
+import { CAMPEOES, CAMPEAO_POR_ID, chavePessoa, chaveClube, clubeDaAssociacao } from "@/lib/campeoes";
+import { MAX_COMPROVANTE_MB, MAX_COMPROVANTE_BYTES } from "@/lib/comprovante-regras";
 import "./premiados.css";
 
 const OPCOES_QTD = Array.from({ length: MAX_POR_FAIXA + 1 }, (_, i) => i);
@@ -62,27 +63,21 @@ function FichaCampeao({ c }) {
 
 function LinhaPremiado({ n, linha, onChange, onRemover, tomados, usadosAqui, bloqueado, clubePadrao }) {
   const [busca, setBusca] = useState("");
-  // Sem escolha própria, segue o clube informado no passo 1 ("" = todos os clubes).
-  const clube = linha.clube === undefined ? clubePadrao : linha.clube;
+  const clube = clubePadrao;
   const modalidades = linha.div === "E" ? MODALIDADES.filter((m) => m !== "Kata Equipe") : MODALIDADES;
   const lista = useMemo(() => {
     if (!linha.div || !linha.mod) return [];
     const b = busca.trim().toUpperCase();
     return CAMPEOES.filter((c) => c.div === linha.div && c.mod === linha.mod)
-      .filter((c) => !clube || c.assoc === clube)
+      .filter((c) => clube && chaveClube(c.assoc) === chaveClube(clube))
       .filter((c) => !b || `${c.name} ${c.code} ${c.cat} ${c.assoc}`.toUpperCase().includes(b));
   }, [linha.div, linha.mod, busca, clube]);
-  const clubes = useMemo(() => {
-    const set = new Set(CAMPEOES.filter((c) => (!linha.div || c.div === linha.div) && (!linha.mod || c.mod === linha.mod)).map((c) => c.assoc));
-    if (clube) set.add(clube);
-    return [...set].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  }, [linha.div, linha.mod, clube]);
   const sel = linha.id ? CAMPEAO_POR_ID[linha.id] : null;
 
   return (
     <div className="premiado">
       <div className="premiado-topo">
-        <span className="n">Premiado {n}</span>
+        <span className="n">Atleta {n}</span>
         {!bloqueado && <button type="button" className="link" onClick={onRemover}>Remover</button>}
       </div>
       <div className="seletores">
@@ -104,16 +99,12 @@ function LinhaPremiado({ n, linha, onChange, onRemover, tomados, usadosAqui, blo
         </div>
         <div className="campo">
           <label htmlFor={`clb-${linha.k}`}>Clube</label>
-          <select id={`clb-${linha.k}`} value={clube} disabled={bloqueado}
-            onChange={(e) => onChange({ ...linha, clube: e.target.value, id: linha.id && e.target.value && CAMPEAO_POR_ID[linha.id]?.assoc !== e.target.value ? "" : linha.id })}>
-            <option value="">Todos os clubes</option>
-            {clubes.map((a) => <option key={a} value={a}>{a}</option>)}
-          </select>
+          <input id={`clb-${linha.k}`} type="text" value={clube} readOnly aria-label="Clube do professor cadastrado na FCK" />
         </div>
         <div className="campo campeao">
-          <label htmlFor={`cmp-${linha.k}`}>Campeão (1º lugar)</label>
+          <label htmlFor={`cmp-${linha.k}`}>Atleta campeão (1º lugar)</label>
           {linha.div && linha.mod && !bloqueado && (
-            <input type="text" placeholder="Filtrar por nome, código ou associação" value={busca}
+            <input type="text" placeholder="Buscar atleta do seu clube por nome ou código" value={busca}
               onChange={(e) => setBusca(e.target.value)} aria-label="Filtrar campeões" />
           )}
           <select id={`cmp-${linha.k}`} value={linha.id} disabled={bloqueado || !linha.mod}
@@ -153,6 +144,7 @@ export default function Formulario() {
   const [linhas, setLinhas] = useState([]);
   const [arquivo, setArquivo] = useState(null);
   const [salvo, setSalvo] = useState(null);
+  const [progresso, setProgresso] = useState(null);
 
   async function acessar(e) {
     e.preventDefault();
@@ -169,7 +161,7 @@ export default function Formulario() {
         responsavel_nome: rv?.responsavel_nome || j.professor?.nome || "",
         responsavel_telefone: rv?.responsavel_telefone || "",
         responsavel_email: rv?.responsavel_email || "",
-        associacao: rv?.associacao || j.professor?.associacao || "",
+        associacao: clubeDaAssociacao(j.professor?.associacao),
         qtd_0_5: rv?.qtd_0_5 ?? 0,
         qtd_6_10: rv?.qtd_6_10 ?? 0,
         qtd_11: rv?.qtd_11 ?? 0,
@@ -194,10 +186,50 @@ export default function Formulario() {
   const equipes = selecionados.filter((c) => c.mod === "Kata Equipe").length;
   const acompanhantes = Math.max(0, pessoas - pessoasPremiadas);
   const excesso = pessoasPremiadas > pessoas;
-  // Clube da reserva (passo 1), no nome unificado; "" se não bater com nenhum clube dos rankings.
-  const clubePadrao = f ? (ASSOCIACOES.find((a) => chaveClube(a) === chaveClube(f.associacao)) || "") : "";
+  const clubePadrao = clubeDaAssociacao(info?.professor?.associacao);
   const usadosAqui = new Set(linhas.map((l) => l.id).filter(Boolean));
   const set = (k) => (e) => setF((o) => ({ ...o, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
+
+  function escolherArquivo(e) {
+    setErro("");
+    const novo = e.target.files?.[0] || null;
+    if (novo?.size > MAX_COMPROVANTE_BYTES) {
+      setArquivo(null);
+      e.target.value = "";
+      setErro(`O arquivo deve ter até ${MAX_COMPROVANTE_MB} MB. Se houver vários comprovantes, reúna todos em um único PDF dentro desse limite.`);
+      return;
+    }
+    setArquivo(novo);
+  }
+
+  async function enviarComprovante(file) {
+    setProgresso(0);
+    const inicio = await fetch("/api/comprovante", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cpf, nome: file.name, tipo: file.type, tamanho: file.size }),
+    });
+    const envio = await inicio.json().catch(() => ({}));
+    if (!inicio.ok) throw new Error(envio.erro || "Não foi possível iniciar o envio do comprovante.");
+    for (let posicao = 0, parte = 0; posicao < file.size; posicao += envio.parte_bytes, parte++) {
+      const fd = new FormData();
+      fd.append("cpf", cpf);
+      fd.append("token", envio.token);
+      fd.append("parte", String(parte));
+      fd.append("arquivo", file.slice(posicao, posicao + envio.parte_bytes), "parte");
+      let resposta;
+      for (let tentativa = 0; tentativa < 2; tentativa++) {
+        try {
+          const r = await fetch("/api/comprovante", { method: "POST", body: fd });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(j.erro || "Falha ao enviar o comprovante. Tente novamente.");
+          resposta = true;
+          break;
+        } catch (err) { if (tentativa === 1) throw err; }
+      }
+      if (resposta) setProgresso(Math.round(Math.min(posicao + envio.parte_bytes, file.size) / file.size * 100));
+    }
+    return envio.token;
+  }
 
   async function enviar(e) {
     e.preventDefault();
@@ -212,13 +244,14 @@ export default function Formulario() {
     if (!f.aceite) return setErro("Marque a confirmação sobre a retirada dos troféus.");
     setCarregando(true);
     try {
+      const token = arquivo ? await enviarComprovante(await prepararArquivo(arquivo)) : null;
       const fd = new FormData();
       fd.append("dados", JSON.stringify({
         ...f, cpf,
+        comprovante_token: token,
         qtd_0_5: Number(f.qtd_0_5), qtd_6_10: Number(f.qtd_6_10), qtd_11: Number(f.qtd_11),
         premiados: linhas.map((l) => l.id),
       }));
-      if (arquivo) fd.append("comprovante", await prepararArquivo(arquivo));
       const r = await fetch("/api/reserva", { method: "POST", body: fd });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.erro || (r.status === 413 ? "Arquivo grande demais. Envie um comprovante menor." : "Falha ao salvar."));
@@ -231,6 +264,7 @@ export default function Formulario() {
       setErro(err.message);
     } finally {
       setCarregando(false);
+      setProgresso(null);
     }
   }
 
@@ -355,8 +389,8 @@ export default function Formulario() {
           </div>
           <div className="campo" style={{ gridColumn: "1 / -1" }}>
             <label htmlFor="assoc">Associação</label>
-            <input id="assoc" type="text" list="lista-assoc" value={f.associacao} onChange={set("associacao")} disabled={bloqueado} placeholder="Comece a digitar para ver a lista" />
-            <datalist id="lista-assoc">{ASSOCIACOES.map((a) => <option key={a} value={a} />)}</datalist>
+            <input id="assoc" type="text" value={clubePadrao} readOnly />
+            <span className="ajuda">Clube vinculado ao seu cadastro na FCK, preenchido automaticamente.</span>
           </div>
         </div>
       </section>
@@ -388,7 +422,7 @@ export default function Formulario() {
       </section>
 
       <section className="cartao">
-        <h2><span className="passo">3</span>Pagamento e comprovante</h2>
+        <h2><span className="passo">3</span>Dados para pagamento</h2>
         <div className="pagamento">
           <div className="rotulo">Dados para pagamento</div>
           {PAGAMENTO ? (
@@ -398,29 +432,14 @@ export default function Formulario() {
           )}
           <p style={{ margin: 0, fontSize: 14 }}>Pague <strong>{brl(total)}</strong> e anexe o comprovante até <strong>quinta-feira, 10/12/2026</strong>.</p>
         </div>
-        <div className={`upload ${arquivo || reserva?.tem_comprovante ? "tem" : ""}`}>
-          <div className="campo" style={{ flex: "1 1 260px" }}>
-            <label htmlFor="comp">Comprovante de pagamento</label>
-            <input id="comp" type="file" accept="image/*,application/pdf" disabled={bloqueado}
-              onChange={(e) => setArquivo(e.target.files?.[0] || null)} />
-            <span className="ajuda">Foto, print ou PDF, até 3,5 MB. Fotos grandes são reduzidas automaticamente.</span>
-          </div>
-          {(arquivo || reserva?.tem_comprovante) && (
-            <div className="arq">
-              {arquivo ? `Novo: ${arquivo.name}` : `Já enviado: ${reserva.comprovante_nome}`}
-              {!arquivo && reserva?.tem_comprovante && !bloqueado && (
-                <div className="ajuda" style={{ fontWeight: 400 }}>Anexe outro só se quiser substituir.</div>
-              )}
-            </div>
-          )}
-        </div>
       </section>
 
       <section className="cartao">
-        <h2><span className="passo">4</span>Quem da reserva recebe troféu</h2>
+        <h2><span className="passo">4</span>Atletas campeões do ranking</h2>
+        <p className="subtitulo-etapa">Quem da reserva recebe o troféu.</p>
         <p className="intro">
-          Inclua cada atleta da reserva que é campeão (1º lugar) no Ranking Estadual da Divisão A, da Divisão B ou no Ranking Escolar.
-          Os demais são acompanhantes e não precisam de nome.
+          Relacione os atletas campeões do ranking que estarão presentes na reserva. Escolha o ranking e a modalidade para ver os campeões do seu clube.
+          Os acompanhantes não precisam ser relacionados por nome.
         </p>
         {linhas.map((l, i) => (
           <LinhaPremiado key={l.k} n={i + 1} linha={l} bloqueado={bloqueado}
@@ -431,11 +450,11 @@ export default function Formulario() {
         {!bloqueado && (
           <div>
             <button type="button" className="botao sec" onClick={() => setLinhas((ls) => [...ls, novaLinha()])}>
-              + Adicionar premiado
+              + Adicionar atleta
             </button>
           </div>
         )}
-        {linhas.length === 0 && <p style={{ margin: 0, color: "var(--cinza-600)" }}>Nenhum premiado nesta reserva até agora.</p>}
+        {linhas.length === 0 && <p style={{ margin: 0, color: "var(--cinza-600)" }}>Nenhum atleta relacionado nesta reserva até agora.</p>}
         <div className="resumo-pessoas">
           <span className="pilula">{pessoas} pessoa(s) reservadas</span>
           <span className={`pilula ${excesso ? "ruim" : "ouro"}`}>{pessoasPremiadas} atleta(s) premiado(s)</span>
@@ -456,6 +475,33 @@ export default function Formulario() {
           <input type="checkbox" checked={f.aceite} onChange={set("aceite")} disabled={bloqueado} />
           Li e concordo: cada troféu só será entregue ao próprio atleta, mediante documento de identificação.
         </label>
+      </section>
+
+      <section className="cartao comprovante-etapa">
+        <h2><span className="passo">5</span>Anexar comprovante de pagamento</h2>
+        <p className="comprovante-orientacao">
+          Anexe <strong>um único arquivo</strong>. Se o pagamento foi feito em mais de uma transferência, reúna <strong>todos os comprovantes em um único PDF</strong> e anexe esse arquivo.
+        </p>
+        <div className={`upload comprovante-upload ${arquivo || reserva?.tem_comprovante ? "tem" : ""}`}>
+          <div className="campo">
+            <label className="comprovante-seletor" htmlFor="comp">{arquivo || reserva?.tem_comprovante ? "Selecionar outro arquivo" : "Selecionar comprovante de pagamento"}</label>
+            <input id="comp" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.pdf,.heic,.heif" disabled={bloqueado || carregando}
+              onChange={escolherArquivo} aria-describedby="comp-ajuda" />
+            <span id="comp-ajuda" className="ajuda">Uma imagem ou um PDF de até {MAX_COMPROVANTE_MB} MB. O PDF pode ter várias páginas, dentro desse limite.</span>
+          </div>
+          {(arquivo || reserva?.tem_comprovante) && (
+            <div className="arq">
+              {arquivo ? `Arquivo selecionado: ${arquivo.name}` : `Comprovante já anexado: ${reserva.comprovante_nome}`}
+              <div className="ajuda">{arquivo ? `${(arquivo.size / 1024 / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} MB` : "Um novo arquivo substitui o comprovante anterior."}</div>
+            </div>
+          )}
+        </div>
+        {progresso !== null && (
+          <div className="comprovante-progresso" role="status" aria-live="polite">
+            <span>{progresso < 100 ? `Enviando comprovante: ${progresso}%` : "Comprovante enviado. Salvando a reserva…"}</span>
+            <progress value={progresso} max="100" aria-label="Envio do comprovante" />
+          </div>
+        )}
       </section>
 
       {erro && <div className="alerta erro" role="alert">{erro}</div>}

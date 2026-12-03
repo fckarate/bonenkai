@@ -289,6 +289,7 @@ function Encerrado({ onSair }) {
 function Rastreio({ reserva }) {
   const [copiado, setCopiado] = useState(false);
   if (reserva?.status !== "confirmada") return null;
+  const tipo = reserva.envio?.tipo || (reserva.envio?.rastreio ? "correio" : "");
   const cod = reserva.envio?.rastreio;
   async function copiar() {
     try { await navigator.clipboard.writeText(cod); setCopiado(true); setTimeout(() => setCopiado(false), 2000); } catch {}
@@ -296,7 +297,10 @@ function Rastreio({ reserva }) {
   return (
     <div className="rastreio" role="status">
       <div className="rastreio-topo"><span aria-hidden="true">✅</span><b>Reserva confirmada</b></div>
-      {cod ? (
+      {tipo === "maos" && (
+        <div className="rastreio-linha"><span aria-hidden="true">🤝</span><b>Ingressos para retirada em mãos na Federação</b></div>
+      )}
+      {tipo === "correio" && cod && (
         <>
           <div className="rastreio-linha"><span aria-hidden="true">📦</span><b>Ingressos postados no correio</b></div>
           <div className="rastreio-codigo">
@@ -309,8 +313,12 @@ function Rastreio({ reserva }) {
           </div>
           {reserva.envio?.postado_em && <small className="rastreio-data">Postado em {dataHora(reserva.envio.postado_em)}</small>}
         </>
-      ) : (
+      )}
+      {tipo === "correio" && !cod && (
         <p className="rastreio-aguarde">Os ingressos serão enviados pelo correio para o endereço informado. Assim que forem postados, o código de rastreio aparece aqui.</p>
+      )}
+      {!tipo && (
+        <p className="rastreio-aguarde">A FCK vai informar aqui como você receberá os ingressos (pelo correio ou em mãos, na Federação).</p>
       )}
     </div>
   );

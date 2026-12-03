@@ -30,6 +30,7 @@ export default function Admin() {
   const [filtro, setFiltro] = useState("todas");
   const [busy, setBusy] = useState("");
   const [etiquetas, setEtiquetas] = useState(false);
+  const [tipos, setTipos] = useState({});
 
   async function carregar(e) {
     e?.preventDefault();
@@ -70,20 +71,26 @@ export default function Admin() {
     }
   }
 
-  async function salvarRastreio(chave, status, obs) {
-    const el = document.getElementById(`rastreio-${chave}`);
-    const rastreio = (el?.value || "").trim();
+  const tipoDe = (r) => tipos[r.chave] ?? r.envio?.tipo ?? (r.envio?.rastreio ? "correio" : "");
+
+  async function salvarEntrega(r) {
+    const chave = r.chave;
+    const entrega = tipoDe(r);
+    const rastreio = entrega === "correio" ? (document.getElementById(`rastreio-${chave}`)?.value || "").trim() : "";
     setBusy(chave);
     setErro("");
     try {
-      const r = await fetch("/api/admin/status", {
+      const resp = await fetch("/api/admin/status", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-admin-key": senha },
-        body: JSON.stringify({ chave, status, obs, rastreio }),
+        body: JSON.stringify({ chave, status: r.status, obs: r.obs_fck, entrega, rastreio }),
       });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.erro || "Falha ao salvar.");
-      setLista((l) => l.map((x) => (x.chave === chave ? { ...x, envio: rastreio ? { rastreio: rastreio.replace(/\s+/g, "").toUpperCase(), postado_em: x.envio?.postado_em || new Date().toISOString() } : undefined } : x)));
+      const j = await resp.json();
+      if (!resp.ok) throw new Error(j.erro || "Falha ao salvar.");
+      const cod = rastreio.replace(/\s+/g, "").toUpperCase();
+      const envio = !entrega ? undefined : entrega === "maos" ? { tipo: "maos" } : { tipo: "correio", ...(cod ? { rastreio: cod, postado_em: r.envio?.postado_em || new Date().toISOString() } : {}) };
+      setLista((l) => l.map((x) => (x.chave === chave ? { ...x, envio } : x)));
+      setTipos((t) => { const n = { ...t }; delete n[chave]; return n; });
     } catch (err) {
       setErro(err.message);
     } finally {
@@ -107,7 +114,7 @@ export default function Admin() {
   function exportarReservas() {
     baixar("bonenkai-2026-reservas.csv", csv([
       ["Protocolo", "Situação", "Responsável", "CPF", "Telefone", "E-mail", "Associação", "0-5 anos", "6-10 anos", "11+ anos", "Pessoas", "Premiados", "Acompanhantes", "Valor", "Enviado em", "Atualizado em", "Recado FCK", "Rastreio", "Destinatário", "CEP", "Rua", "Número", "Complemento", "Bairro", "Cidade", "UF"],
-      ...(lista || []).map((r) => [r.protocolo, rotStatus[r.status], r.responsavel_nome, formatarCpf(r.cpf), r.responsavel_telefone, r.responsavel_email, r.associacao, r.qtd_0_5, r.qtd_6_10, r.qtd_11, r.pessoas, r.pessoas_premiadas, r.acompanhantes, r.valor_total, dh(r.criado_em), dh(r.atualizado_em), r.obs_fck, r.envio?.rastreio, r.endereco?.nome, r.endereco?.cep, r.endereco?.rua, r.endereco?.numero, r.endereco?.complemento, r.endereco?.bairro, r.endereco?.cidade, r.endereco?.uf]),
+      ...(lista || []).map((r) => [r.protocolo, rotStatus[r.status], r.responsavel_nome, formatarCpf(r.cpf), r.responsavel_telefone, r.responsavel_email, r.associacao, r.qtd_0_5, r.qtd_6_10, r.qtd_11, r.pessoas, r.pessoas_premiadas, r.acompanhantes, r.valor_total, dh(r.criado_em), dh(r.atualizado_em), r.obs_fck, (r.envio?.tipo === "maos" ? "Em mãos" : r.envio?.rastreio), r.endereco?.nome, r.endereco?.cep, r.endereco?.rua, r.endereco?.numero, r.endereco?.complemento, r.endereco?.bairro, r.endereco?.cidade, r.endereco?.uf]),
     ]));
   }
   function exportarPremiados() {
@@ -131,7 +138,7 @@ export default function Admin() {
     );
   }
 
-  const paraEtiqueta = (lista || []).filter((r) => r.endereco && r.status !== "cancelada" && r.status !== "recusada" && (filtro === "todas" || r.status === filtro));
+  const paraEtiqueta = (lista || []).filter((r) => r.endereco && r.envio?.tipo !== "maos" && r.status !== "cancelada" && r.status !== "recusada" && (filtro === "todas" || r.status === filtro));
   const cepFmt = (c) => String(c || "").replace(/^(\d{5})(\d{3})$/, "$1-$2");
 
   if (etiquetas) {
@@ -246,11 +253,16 @@ export default function Admin() {
             <button type="button" className="link" style={{ justifySelf: "start" }} onClick={() => mudar(r.chave, r.status, document.getElementById(`obs-${r.chave}`).value)}>Salvar recado</button>
           </div>
           <div className="campo">
-            <label htmlFor={`rastreio-${r.chave}`}>📦 Código de rastreio dos Correios (aparece para o responsável quando a reserva está confirmada)</label>
-            <input id={`rastreio-${r.chave}`} type="text" defaultValue={r.envio?.rastreio || ""} placeholder="Ex.: AA123456789BR" maxLength={24} />
-            <button type="button" className="link" style={{ justifySelf: "start" }} disabled={busy === r.chave} onClick={() => salvarRastreio(r.chave, r.status, r.obs_fck)}>
-              {r.envio?.rastreio ? "Salvar rastreio (deixe vazio para remover)" : "Salvar rastreio"}
-            </button>
+            <label htmlFor={`entrega-${r.chave}`}>📦 Entrega dos ingressos (só você define; o responsável vê quando a reserva está confirmada)</label>
+            <select id={`entrega-${r.chave}`} value={tipoDe(r)} onChange={(e) => setTipos((t) => ({ ...t, [r.chave]: e.target.value }))}>
+              <option value="">A definir</option>
+              <option value="correio">Correio</option>
+              <option value="maos">Em mãos (retirada na Federação)</option>
+            </select>
+            {tipoDe(r) === "correio" && (
+              <input id={`rastreio-${r.chave}`} type="text" defaultValue={r.envio?.rastreio || ""} placeholder="Código de rastreio, ex.: AA123456789BR (deixe vazio até postar)" maxLength={24} />
+            )}
+            <button type="button" className="link" style={{ justifySelf: "start" }} disabled={busy === r.chave} onClick={() => salvarEntrega(r)}>Salvar entrega</button>
           </div>
         </section>
       ))}

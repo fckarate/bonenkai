@@ -368,6 +368,15 @@ export default function Formulario() {
               </ol>
             </section>
 
+            <a className="verificar-card verificar-destaque" href="/verificar">
+              <span className="ico" aria-hidden="true">🔎</span>
+              <div>
+                <strong>Verificar reserva de atleta campeão</strong>
+                <span>Consulta pública, sem CPF: veja se o professor já fez a reserva do campeão do seu clube.</span>
+              </div>
+              <i aria-hidden="true">→</i>
+            </a>
+
             <section className="bloco trofeu-historia" aria-labelledby="titulo-trofeu">
               <h2 id="titulo-trofeu">Troféu Durci Nascimento Mérito Esportivo</h2>
               <p className="homenageados">
@@ -405,14 +414,6 @@ export default function Formulario() {
               {erro && <div className="alerta erro" role="alert">{erro}</div>}
               <p className="acesso-contato">CPF não cadastrado? Fale com a FCK pelo <a href="mailto:fckarateoficial@gmail.com">fckarateoficial@gmail.com</a>.</p>
             </form>
-            <a className="verificar-card" href="/verificar">
-              <span className="ico" aria-hidden="true">🔎</span>
-              <div>
-                <strong>Verificar reserva de atleta campeão</strong>
-                <span>Consulta pública, sem CPF: veja se o professor já fez a reserva.</span>
-              </div>
-              <i aria-hidden="true">→</i>
-            </a>
           </aside>
         </div>
       </div>

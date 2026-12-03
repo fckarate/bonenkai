@@ -352,3 +352,8 @@ body.dark .preco-card.gratis b { color: var(--fck-dark-accent, #8cdaa7); }
   .acesso-cartao .cpf-linha { grid-template-columns: minmax(0, 1fr); }
   .bloco { padding: 20px 16px; }
 }
+.verificar-destaque { padding: 22px 24px; border-radius: 16px; border-width: 2px; border-color: var(--verde); }
+.verificar-destaque .ico { font-size: 34px; }
+.verificar-destaque strong { font: 800 24px/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--verde); }
+body.dark .verificar-destaque strong { color: var(--fck-dark-accent, #8cdaa7); }
+.verificar-destaque div span { font-size: 14px; }

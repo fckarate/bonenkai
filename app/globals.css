@@ -643,3 +643,18 @@ body.interna .legenda-obrig { display: block; margin: -8px 0 0; text-align: cent
 .grupo-premiados li:first-child { border-top: 0; }
 .grupo-premiados li b { font: 800 20px/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--text); }
 .grupo-premiados li span { color: var(--muted); font-size: 14px; font-weight: 600; }
+
+/* Etiquetas de envelope (painel admin) */
+.etiquetas-folha { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 16px; }
+.etiqueta { border: 1px dashed #999; border-radius: 6px; padding: 14px 16px; min-height: 67mm; display: flex; flex-direction: column; gap: 3px; font-size: 14px; line-height: 1.35; text-transform: none; background: #fff; color: #000; break-inside: avoid; }
+.etiqueta .et-para { font: 700 10px Barlow, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #555; }
+.etiqueta .et-nome { font: 800 22px/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; margin-bottom: 4px; }
+.etiqueta .et-cep { font-weight: 700; margin-top: 2px; }
+.etiqueta .et-rodape { margin-top: auto; padding-top: 8px; font-size: 10px; color: #555; border-top: 1px solid #ddd; }
+@media print {
+  .topo, .faixa-evento, .rodape, .nao-imprimir { display: none !important; }
+  body, main, .container { background: #fff !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .etiquetas-folha { gap: 0; margin: 0; }
+  .etiqueta { border: 1px dashed #bbb; border-radius: 0; height: 67mm; min-height: 0; padding: 8mm 9mm; }
+  @page { size: A4; margin: 8mm; }
+}

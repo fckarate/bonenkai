@@ -29,6 +29,7 @@ export default function Admin() {
   const [erro, setErro] = useState("");
   const [filtro, setFiltro] = useState("todas");
   const [busy, setBusy] = useState("");
+  const [etiquetas, setEtiquetas] = useState(false);
 
   async function carregar(e) {
     e?.preventDefault();
@@ -84,8 +85,8 @@ export default function Admin() {
 
   function exportarReservas() {
     baixar("bonenkai-2026-reservas.csv", csv([
-      ["Protocolo", "Situação", "Responsável", "CPF", "Telefone", "E-mail", "Associação", "0-5 anos", "6-10 anos", "11+ anos", "Pessoas", "Premiados", "Acompanhantes", "Valor", "Enviado em", "Atualizado em", "Recado FCK"],
-      ...(lista || []).map((r) => [r.protocolo, rotStatus[r.status], r.responsavel_nome, formatarCpf(r.cpf), r.responsavel_telefone, r.responsavel_email, r.associacao, r.qtd_0_5, r.qtd_6_10, r.qtd_11, r.pessoas, r.pessoas_premiadas, r.acompanhantes, r.valor_total, dh(r.criado_em), dh(r.atualizado_em), r.obs_fck]),
+      ["Protocolo", "Situação", "Responsável", "CPF", "Telefone", "E-mail", "Associação", "0-5 anos", "6-10 anos", "11+ anos", "Pessoas", "Premiados", "Acompanhantes", "Valor", "Enviado em", "Atualizado em", "Recado FCK", "Destinatário", "CEP", "Rua", "Número", "Complemento", "Bairro", "Cidade", "UF"],
+      ...(lista || []).map((r) => [r.protocolo, rotStatus[r.status], r.responsavel_nome, formatarCpf(r.cpf), r.responsavel_telefone, r.responsavel_email, r.associacao, r.qtd_0_5, r.qtd_6_10, r.qtd_11, r.pessoas, r.pessoas_premiadas, r.acompanhantes, r.valor_total, dh(r.criado_em), dh(r.atualizado_em), r.obs_fck, r.endereco?.nome, r.endereco?.cep, r.endereco?.rua, r.endereco?.numero, r.endereco?.complemento, r.endereco?.bairro, r.endereco?.cidade, r.endereco?.uf]),
     ]));
   }
   function exportarPremiados() {
@@ -109,6 +110,39 @@ export default function Admin() {
     );
   }
 
+  const paraEtiqueta = (lista || []).filter((r) => r.endereco && r.status !== "cancelada" && r.status !== "recusada" && (filtro === "todas" || r.status === filtro));
+  const cepFmt = (c) => String(c || "").replace(/^(\d{5})(\d{3})$/, "$1-$2");
+
+  if (etiquetas) {
+    return (
+      <div className="etiquetas-pagina">
+        <section className="cartao nao-imprimir">
+          <h2>Etiquetas dos envelopes</h2>
+          <p className="intro">
+            {paraEtiqueta.length} etiqueta(s) para reservas {filtro === "todas" ? "ativas (exceto canceladas e recusadas)" : `na situação “${rotStatus[filtro]}”`}.
+            No celular ou computador, clique em Imprimir e escolha a impressora. Cada folha A4 leva 8 etiquetas (2 por 4).
+          </p>
+          <div className="acoes">
+            <button className="botao" onClick={() => window.print()} disabled={!paraEtiqueta.length}>Imprimir etiquetas</button>
+            <button className="botao sec" onClick={() => setEtiquetas(false)}>Voltar ao painel</button>
+          </div>
+        </section>
+        <div className="etiquetas-folha">
+          {paraEtiqueta.map((r) => (
+            <div className="etiqueta" key={r.chave}>
+              <div className="et-para">Destinatário</div>
+              <div className="et-nome">{r.endereco.nome}</div>
+              <div>{r.endereco.rua}, {r.endereco.numero}{r.endereco.complemento ? ` · ${r.endereco.complemento}` : ""}</div>
+              <div>{r.endereco.bairro}</div>
+              <div className="et-cep">CEP {cepFmt(r.endereco.cep)} · {r.endereco.cidade}/{r.endereco.uf}</div>
+              <div className="et-rodape">Bonenkai FCK 2026 · {r.associacao} · {r.protocolo}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       <section className="cartao">
@@ -126,6 +160,7 @@ export default function Admin() {
           <button className="botao sec" onClick={carregar} disabled={busy === "lista"}>Atualizar</button>
           <button className="botao sec" onClick={exportarReservas}>Baixar reservas (CSV)</button>
           <button className="botao sec" onClick={exportarPremiados}>Baixar premiados (CSV)</button>
+          <button className="botao" onClick={() => setEtiquetas(true)}>Gerar etiquetas</button>
           <select value={filtro} onChange={(e) => setFiltro(e.target.value)} aria-label="Filtrar por situação" style={{ width: "auto" }}>
             <option value="todas">Todas as situações</option>
             {STATUS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -144,6 +179,9 @@ export default function Admin() {
               <div style={{ fontSize: 14, color: "var(--cinza-600)" }}>
                 {r.protocolo} · {r.responsavel_nome} · CPF {formatarCpf(r.cpf)} · {r.responsavel_telefone}{r.responsavel_email ? ` · ${r.responsavel_email}` : ""}
               </div>
+              {r.endereco ? (
+                <div style={{ fontSize: 13 }}>📮 {r.endereco.nome} · {r.endereco.rua}, {r.endereco.numero}{r.endereco.complemento ? ` · ${r.endereco.complemento}` : ""} · {r.endereco.bairro} · {r.endereco.cidade}/{r.endereco.uf} · CEP {cepFmt(r.endereco.cep)}</div>
+              ) : <div style={{ fontSize: 13, color: "var(--cinza-600)" }}>📮 Sem endereço de envio informado.</div>}
               <div style={{ fontSize: 13, color: "var(--cinza-600)" }}>Enviado {dh(r.criado_em)} · atualizado {dh(r.atualizado_em)}</div>
             </div>
             <span className={`status ${r.status}`}>{rotStatus[r.status]}</span>

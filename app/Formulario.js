@@ -378,6 +378,14 @@ export default function Formulario({ encerradoInicial = false }) {
       responsavel_nome: dados.professor?.nome || contato?.responsavel_nome || "",
       responsavel_telefone: contato?.responsavel_telefone || "",
       responsavel_email: contato?.responsavel_email || "",
+      endereco_nome: contato?.endereco?.nome || dados.professor?.nome || "",
+      endereco_cep: contato?.endereco?.cep || "",
+      endereco_rua: contato?.endereco?.rua || "",
+      endereco_numero: contato?.endereco?.numero || "",
+      endereco_complemento: contato?.endereco?.complemento || "",
+      endereco_bairro: contato?.endereco?.bairro || "",
+      endereco_cidade: contato?.endereco?.cidade || "",
+      endereco_uf: contato?.endereco?.uf || "",
       associacao: clubeDaAssociacao(dados.professor?.associacao),
       qtd_0_5: rv?.qtd_0_5 ?? 0,
       qtd_6_10: rv?.qtd_6_10 ?? 0,
@@ -493,6 +501,22 @@ export default function Formulario({ encerradoInicial = false }) {
   const acompanhantes = Math.max(0, pessoas - pessoasPremiadas);
   const excesso = pessoasPremiadas > pessoas;
   const usadosAqui = new Set(linhas.map((l) => l.id).filter(Boolean));
+  async function buscarCep(valor) {
+    const cep = soDigitos(valor);
+    if (cep.length !== 8) return;
+    try {
+      const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+      const j = await r.json();
+      if (j.erro) return;
+      setF((o) => ({
+        ...o,
+        endereco_rua: o.endereco_rua || j.logradouro || "",
+        endereco_bairro: o.endereco_bairro || j.bairro || "",
+        endereco_cidade: o.endereco_cidade || j.localidade || "",
+        endereco_uf: o.endereco_uf || j.uf || "",
+      }));
+    } catch {}
+  }
   const set = (k) => (e) => setF((o) => ({ ...o, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
 
   function escolherArquivo(e) {
@@ -559,6 +583,12 @@ export default function Formulario({ encerradoInicial = false }) {
     if (soDigitos(f.responsavel_telefone).length < 10) return setErro("Informe o telefone/WhatsApp com DDD.");
     if (!reserva && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.responsavel_email.trim())) return setErro("Informe um e-mail válido do responsável pela reserva.");
     if (!f.associacao.trim()) return setErro("Informe a associação.");
+    if (!reserva || reserva.endereco) {
+      if (f.endereco_nome.trim().length < 3) return setErro("Informe o nome de quem recebe os ingressos.");
+      if (soDigitos(f.endereco_cep).length !== 8) return setErro("Informe o CEP do endereço de envio dos ingressos.");
+      if (!f.endereco_rua.trim() || !f.endereco_numero.trim() || !f.endereco_bairro.trim() || !f.endereco_cidade.trim() || f.endereco_uf.trim().length !== 2)
+        return setErro("Complete o endereço de envio dos ingressos (rua, número, bairro, cidade e UF).");
+    }
     if (pessoas < 1) return setErro("Escolha a quantidade de pessoas da reserva.");
     if (linhas.some((l) => !l.id)) return setErro("Há premiado sem campeão escolhido. Escolha o campeão ou remova a linha.");
     if (excesso) return setErro(reserva
@@ -1006,6 +1036,49 @@ export default function Formulario({ encerradoInicial = false }) {
           <p className="ajuda">A foto é usada apenas pela FCK para conferir a identidade do professor nesta reserva.</p>
         </section>
       )}
+
+      {!premiadosBloqueados || !reserva ? (
+        <section className="cartao endereco-etapa">
+          <h2><span className="passo">6</span>Endereço para envio dos ingressos <span className="obrig" aria-hidden="true">*</span></h2>
+          <p className="intro">Os ingressos serão enviados para este endereço. Confira com atenção: ele será usado na etiqueta do envelope.</p>
+          <div className="grade">
+            <div className="campo" style={{ gridColumn: "1 / -1" }}>
+              <label htmlFor="end-nome">Nome de quem recebe <span className="obrig" aria-hidden="true">*</span></label>
+              <input id="end-nome" autoComplete="name" value={f.endereco_nome} onChange={set("endereco_nome")} disabled={Boolean(info?.encerrado)} />
+            </div>
+            <div className="campo">
+              <label htmlFor="end-cep">CEP <span className="obrig" aria-hidden="true">*</span></label>
+              <input id="end-cep" inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" value={f.endereco_cep}
+                onChange={(e) => setF((o) => ({ ...o, endereco_cep: soDigitos(e.target.value).slice(0, 8).replace(/^(\d{5})(\d)/, "$1-$2") }))}
+                onBlur={(e) => buscarCep(e.target.value)} disabled={Boolean(info?.encerrado)} />
+            </div>
+            <div className="campo" style={{ gridColumn: "span 2" }}>
+              <label htmlFor="end-rua">Rua / avenida <span className="obrig" aria-hidden="true">*</span></label>
+              <input id="end-rua" autoComplete="address-line1" value={f.endereco_rua} onChange={set("endereco_rua")} disabled={Boolean(info?.encerrado)} />
+            </div>
+            <div className="campo">
+              <label htmlFor="end-num">Número <span className="obrig" aria-hidden="true">*</span></label>
+              <input id="end-num" value={f.endereco_numero} onChange={set("endereco_numero")} disabled={Boolean(info?.encerrado)} />
+            </div>
+            <div className="campo">
+              <label htmlFor="end-comp">Complemento</label>
+              <input id="end-comp" placeholder="Apto, bloco, sala…" value={f.endereco_complemento} onChange={set("endereco_complemento")} disabled={Boolean(info?.encerrado)} />
+            </div>
+            <div className="campo">
+              <label htmlFor="end-bairro">Bairro <span className="obrig" aria-hidden="true">*</span></label>
+              <input id="end-bairro" value={f.endereco_bairro} onChange={set("endereco_bairro")} disabled={Boolean(info?.encerrado)} />
+            </div>
+            <div className="campo">
+              <label htmlFor="end-cidade">Cidade <span className="obrig" aria-hidden="true">*</span></label>
+              <input id="end-cidade" autoComplete="address-level2" value={f.endereco_cidade} onChange={set("endereco_cidade")} disabled={Boolean(info?.encerrado)} />
+            </div>
+            <div className="campo">
+              <label htmlFor="end-uf">UF <span className="obrig" aria-hidden="true">*</span></label>
+              <input id="end-uf" maxLength={2} placeholder="SC" value={f.endereco_uf} onChange={(e) => setF((o) => ({ ...o, endereco_uf: e.target.value.toUpperCase().replace(/[^A-Z]/g, "") }))} disabled={Boolean(info?.encerrado)} />
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {!bloqueado && (
         <div className="alerta ouro">

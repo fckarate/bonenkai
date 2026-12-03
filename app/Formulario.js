@@ -141,6 +141,54 @@ function LinhaPremiado({ n, linha, onChange, onRemover, ocupadoPor, outraCategor
   );
 }
 
+function Convite() {
+  return (
+  <section className="convite" aria-labelledby="titulo-convite">
+      <span className="convite-selo">Convite</span>
+      <h2 id="titulo-convite">
+        A Federação Catarinense de Karatê tem a honra de receber seu clube, filiados e familiares
+      </h2>
+      <p className="convite-destaque">para a outorga do <b>Troféu Durci Nascimento Mérito Esportivo 2026</b></p>
+      <p className="convite-texto">
+        Uma noite para celebrar quem fez o karatê catarinense crescer em 2026: atletas campeões, professores, árbitros,
+        dirigentes e as famílias que caminham junto. Venha comemorar essas conquistas com a gente — a sua presença
+        torna esta noite ainda mais especial.
+      </p>
+      <ul className="convite-itens">
+        <li>
+          <small>Local</small>
+          <b>{EVENTO.local}</b>
+          <span>{EVENTO.endereco}</span>
+        </li>
+        <li>
+          <small>{EVENTO.data}</small>
+          <b>Recepção às {EVENTO.recepcao.replace("Recepção a partir das ", "")}</b>
+          <span>Entrega dos troféus às {EVENTO.entrega.replace("Entrega dos troféus a partir das ", "")}</span>
+        </li>
+        <li className="convite-prazo">
+          <small>Data limite para reservas</small>
+          <b>10/12/2026</b>
+          <span>Quinta-feira · garanta o seu lugar</span>
+        </li>
+      </ul>
+    </section>
+  );
+}
+
+function Avisos() {
+  return (
+  <section className="bloco avisos" aria-labelledby="avisos-titulo">
+      <h2 id="avisos-titulo">Atenção: leia antes de reservar</h2>
+      <ul>
+        <li><span aria-hidden="true">👥</span><p><b>Todos os presentes entram na reserva</b>, independente da idade. Crianças de 0 a 5 anos não pagam, mas precisam constar.</p></li>
+        <li><span aria-hidden="true">🧾</span><p><b>O comprovante de pagamento é obrigatório.</b> Sem anexar o comprovante, a reserva não é concluída.</p></li>
+        <li><span aria-hidden="true">⏰</span><p><b>Após o prazo final (10/12/2026), o sistema fecha.</b> Depois dessa data não será mais possível fazer reservas.</p></li>
+        <li><span aria-hidden="true">🏆</span><p><b>Indique todos os atletas campeões</b> nas suas respectivas categorias, um a um, título por título. Cada título conta como um troféu, então não deixe nenhum de fora.</p></li>
+      </ul>
+    </section>
+  );
+}
+
 let contador = 0;
 const novaLinha = (p = {}) => ({ k: ++contador, div: p.div || "", mod: p.mod || "", id: p.id || "" });
 
@@ -341,36 +389,6 @@ export default function Formulario() {
   if (etapa === "cpf") {
     return (
       <div className="landing">
-        <section className="convite" aria-labelledby="titulo-convite">
-          <span className="convite-selo">Convite</span>
-          <h2 id="titulo-convite">
-            A Federação Catarinense de Karatê tem a honra de receber seu clube, filiados e familiares
-          </h2>
-          <p className="convite-destaque">para a outorga do <b>Troféu Durci Nascimento Mérito Esportivo 2026</b></p>
-          <p className="convite-texto">
-            Uma noite para celebrar quem fez o karatê catarinense crescer em 2026: atletas campeões, professores, árbitros,
-            dirigentes e as famílias que caminham junto. Venha comemorar essas conquistas com a gente — a sua presença
-            torna esta noite ainda mais especial.
-          </p>
-          <ul className="convite-itens">
-            <li>
-              <small>Local</small>
-              <b>{EVENTO.local}</b>
-              <span>{EVENTO.endereco}</span>
-            </li>
-            <li>
-              <small>{EVENTO.data}</small>
-              <b>Recepção às {EVENTO.recepcao.replace("Recepção a partir das ", "")}</b>
-              <span>Entrega dos troféus às {EVENTO.entrega.replace("Entrega dos troféus a partir das ", "")}</span>
-            </li>
-            <li className="convite-prazo">
-              <small>Data limite para reservas</small>
-              <b>10/12/2026</b>
-              <span>Quinta-feira · garanta o seu lugar</span>
-            </li>
-          </ul>
-        </section>
-
         <section className="hero" aria-labelledby="titulo-evento">
           <div className="hero-fundo" aria-hidden="true" />
           <div className="hero-conteudo">
@@ -396,16 +414,6 @@ export default function Formulario() {
                 <li><span>2</span><div><b>Reserve os lugares</b><p>Informe quantas pessoas vão e indique os atletas que recebem troféu.</p></div></li>
                 <li><span>3</span><div><b>Envie o comprovante</b><p>Pague por Pix e anexe o comprovante. A FCK confere e confirma.</p></div></li>
               </ol>
-            </section>
-
-            <section className="bloco avisos" aria-labelledby="avisos-titulo">
-              <h2 id="avisos-titulo">Atenção: leia antes de reservar</h2>
-              <ul>
-                <li><span aria-hidden="true">👥</span><p><b>Todos os presentes entram na reserva</b>, independente da idade. Crianças de 0 a 5 anos não pagam, mas precisam constar.</p></li>
-                <li><span aria-hidden="true">🧾</span><p><b>O comprovante de pagamento é obrigatório.</b> Sem anexar o comprovante, a reserva não é concluída.</p></li>
-                <li><span aria-hidden="true">⏰</span><p><b>Após o prazo final (10/12/2026), o sistema fecha.</b> Depois dessa data não será mais possível fazer reservas.</p></li>
-                <li><span aria-hidden="true">🏆</span><p><b>Indique todos os atletas campeões</b> nas suas respectivas categorias, um a um, título por título. Cada título conta como um troféu, então não deixe nenhum de fora.</p></li>
-              </ul>
             </section>
 
             <a className="verificar-card verificar-destaque" href="/verificar">
@@ -536,6 +544,10 @@ export default function Formulario() {
 
   return (
     <form onSubmit={enviar} style={{ display: "grid", gap: 20 }}>
+      <div className="landing">
+        <Convite />
+        <Avisos />
+      </div>
       {reservas.length > 0 && (
         <div className="acoes" style={{ justifyContent: "space-between" }}>
           <span className="pilula ouro">{reserva ? `Reserva ${numero} de ${reservas.length}` : `Nova reserva (nº ${numero})`}</span>

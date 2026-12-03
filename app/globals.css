@@ -378,7 +378,6 @@ body.dark .convite-destaque b { color: var(--red); }
 .convite-prazo b { color: var(--vermelho); font-size: 30px; }
 body.dark .convite-prazo b { color: #ff8d9a; }
 .convite + .hero { margin-top: 0; }
-@media (max-width: 900px) { .hero-info { display: none; } }
 
 .avisos { border-left: 6px solid var(--vermelho); }
 .avisos > h2 { color: var(--vermelho); }

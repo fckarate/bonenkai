@@ -637,9 +637,10 @@ export default function Formulario() {
         </div>
       </section>
 
-      <section className="cartao">
+      <section className="cartao campeoes">
         <h2><span className="passo">3</span>Atletas campeões do ranking</h2>
         <p className="subtitulo-etapa">Quem da reserva recebe o troféu.</p>
+        <div className="campeoes-chamada"><span aria-hidden="true">🏆</span><p><b>Não esqueça de indicar todos os campeões</b>, um a um, título por título.</p></div>
         <p className="intro">
           Relacione os atletas campeões do ranking que estarão presentes na reserva. Escolha o ranking e a modalidade para ver os campeões do seu clube.
           Os acompanhantes não precisam ser relacionados por nome.
@@ -652,7 +653,7 @@ export default function Formulario() {
         ))}
         {!premiadosBloqueados && (
           <div>
-            <button type="button" className="botao sec" onClick={() => setLinhas((ls) => [...ls, novaLinha()])}>
+            <button type="button" className="botao ouro-botao" onClick={() => setLinhas((ls) => [...ls, novaLinha()])}>
               + Adicionar atleta
             </button>
           </div>

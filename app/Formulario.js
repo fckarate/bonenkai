@@ -61,82 +61,111 @@ function FichaCampeao({ c }) {
   );
 }
 
-function LinhaPremiado({ n, linha, onChange, onRemover, ocupadoPor, outraCategoria, usadosAqui, bloqueado, clubePadrao }) {
+function SelecaoCampeoes({ linhas, setLinhas, bloqueado, clubePadrao, ocupadoPor, outraCategoria }) {
+  const [aba, setAba] = useState("");
   const [busca, setBusca] = useState("");
-  const [aviso, setAviso] = useState("");
+  const doClube = useMemo(
+    () => CAMPEOES.filter((c) => clubePadrao && chaveClube(c.assoc) === chaveClube(clubePadrao)),
+    [clubePadrao]
+  );
+  const divisoes = DIVISOES.filter((d) => doClube.some((c) => c.div === d.chave));
+  const divAtual = divisoes.some((d) => d.chave === aba) ? aba : (divisoes[0]?.chave || "");
+  const marcados = new Set(linhas.map((l) => l.id).filter(Boolean));
+  const ordemMod = (m) => MODALIDADES.indexOf(m);
 
-  function escolher(id) {
-    const c = CAMPEAO_POR_ID[id];
-    const onde = c ? ocupadoPor(c) : "";
-    setAviso(onde ? `${c.name} ${onde}` : "");
-    onChange({ ...linha, id: onde ? "" : id });
-  }
-  const clube = clubePadrao;
-  const modalidades = linha.div === "E" ? MODALIDADES.filter((m) => m !== "Kata Equipe") : MODALIDADES;
-  const lista = useMemo(() => {
-    if (!linha.div || !linha.mod) return [];
+  const grupos = useMemo(() => {
     const b = busca.trim().toUpperCase();
-    return CAMPEOES.filter((c) => c.div === linha.div && c.mod === linha.mod)
-      .filter((c) => clube && chaveClube(c.assoc) === chaveClube(clube))
-      .filter((c) => !b || `${c.name} ${c.code} ${c.cat} ${c.assoc}`.toUpperCase().includes(b));
-  }, [linha.div, linha.mod, busca, clube]);
-  const sel = linha.id ? CAMPEAO_POR_ID[linha.id] : null;
+    const mapa = new Map();
+    for (const c of doClube) {
+      if (c.div !== divAtual) continue;
+      const individual = c.mod !== "Kata Equipe";
+      const chave = individual ? chavePessoa(c) : "__EQUIPES__";
+      if (!mapa.has(chave)) mapa.set(chave, { chave, nome: individual ? c.name : "Equipes (Kata Equipe)", titulos: [] });
+      mapa.get(chave).titulos.push(c);
+    }
+    return [...mapa.values()]
+      .filter((g) => !b || `${g.nome} ${g.titulos.map((t) => `${t.code} ${t.cat}`).join(" ")}`.toUpperCase().includes(b))
+      .map((g) => ({ ...g, titulos: g.titulos.sort((x, y) => ordemMod(x.mod) - ordemMod(y.mod)) }))
+      .sort((x, y) => (x.chave === "__EQUIPES__") - (y.chave === "__EQUIPES__") || x.nome.localeCompare(y.nome, "pt-BR"));
+  }, [doClube, divAtual, busca]);
+
+  const livre = (c) => !ocupadoPor(c);
+  function alternar(c) {
+    setLinhas((ls) => (ls.some((x) => x.id === c.id) ? ls.filter((x) => x.id !== c.id) : [...ls, novaLinha({ div: c.div, mod: c.mod, id: c.id })]));
+  }
+  function marcarTodos(g) {
+    setLinhas((ls) => {
+      const tem = new Set(ls.map((x) => x.id));
+      const novos = g.titulos.filter((c) => !tem.has(c.id) && livre(c)).map((c) => novaLinha({ div: c.div, mod: c.mod, id: c.id }));
+      return [...ls, ...novos];
+    });
+  }
+  const selecionados = linhas.map((l) => CAMPEAO_POR_ID[l.id]).filter(Boolean);
+
+  if (!doClube.length) {
+    return <p className="vazio-campeoes">Não encontramos campeões do seu clube nos rankings de 2026. Se isso estiver errado, fale com a FCK.</p>;
+  }
 
   return (
-    <div className="premiado">
-      <div className="premiado-topo">
-        <span className="n">Atleta {n}</span>
-        {!bloqueado && <button type="button" className="link" onClick={onRemover}>Remover</button>}
+    <div className="selecao">
+      <div className="abas" role="tablist" aria-label="Ranking">
+        {divisoes.map((d) => {
+          const n = selecionados.filter((c) => c.div === d.chave).length;
+          return (
+            <button key={d.chave} type="button" role="tab" aria-selected={divAtual === d.chave}
+              className={divAtual === d.chave ? "aba ativa" : "aba"} onClick={() => setAba(d.chave)}>
+              {d.rotulo}{n > 0 && <span className="aba-n">{n}</span>}
+            </button>
+          );
+        })}
       </div>
-      <div className="seletores">
-        <div className="campo">
-          <label htmlFor={`div-${linha.k}`}>Ranking</label>
-          <select id={`div-${linha.k}`} value={linha.div} disabled={bloqueado}
-            onChange={(e) => onChange({ ...linha, div: e.target.value, mod: "", id: "" })}>
-            <option value="">Escolha…</option>
-            {DIVISOES.map((d) => <option key={d.chave} value={d.chave}>{d.rotulo}</option>)}
-          </select>
-        </div>
-        <div className="campo">
-          <label htmlFor={`mod-${linha.k}`}>Modalidade</label>
-          <select id={`mod-${linha.k}`} value={linha.mod} disabled={bloqueado || !linha.div}
-            onChange={(e) => onChange({ ...linha, mod: e.target.value, id: "" })}>
-            <option value="">Escolha…</option>
-            {modalidades.map((m) => <option key={m} value={m}>{m}</option>)}
-          </select>
-        </div>
-        <div className="campo">
-          <label htmlFor={`clb-${linha.k}`}>Clube</label>
-          <input id={`clb-${linha.k}`} type="text" value={clube} readOnly aria-label="Clube do professor cadastrado na FCK" />
-        </div>
-        <div className="campo campeao">
-          <label htmlFor={`cmp-${linha.k}`}>Atleta campeão (1º lugar)</label>
-          {linha.div && linha.mod && !bloqueado && (
-            <input type="text" placeholder="Buscar atleta do seu clube por nome ou código" value={busca}
-              onChange={(e) => setBusca(e.target.value)} aria-label="Filtrar campeões" />
-          )}
-          <select id={`cmp-${linha.k}`} value={linha.id} disabled={bloqueado || !linha.mod}
-            onChange={(e) => escolher(e.target.value)}>
-            <option value="">{!linha.mod ? "Escolha o ranking e a modalidade" : lista.length ? `Escolha entre ${lista.length} campeões…` : "Nenhum campeão com esse filtro"}</option>
-            {sel && !lista.some((c) => c.id === sel.id) && (
-              <option value={sel.id}>{sel.name} — Cód. {sel.code}</option>
-            )}
-            {lista.map((c) => {
-              const onde = ocupadoPor(c);
-              const repetido = usadosAqui.has(c.id) && c.id !== linha.id;
-              return (
-                <option key={c.id} value={c.id} disabled={repetido}>
-                  {c.name} — Cód. {c.code} · {c.cat} · {c.assoc}
-                  {onde && !bloqueado ? " (troféu já reservado)" : repetido ? " (já incluído)" : ""}
-                </option>
-              );
-            })}
-          </select>
-        </div>
+      <input className="busca-campeoes" type="text" placeholder="Buscar atleta por nome ou código" value={busca}
+        onChange={(e) => setBusca(e.target.value)} aria-label="Buscar atleta" />
+      <div className="atletas">
+        {grupos.length === 0 && <p className="vazio-campeoes">Nenhum atleta encontrado.</p>}
+        {grupos.map((g) => {
+          const faltam = g.titulos.filter((c) => !marcados.has(c.id) && livre(c)).length;
+          return (
+            <div className="atleta" key={g.chave}>
+              <div className="atleta-topo">
+                <b>{g.nome}</b>
+                {!bloqueado && g.titulos.length > 1 && faltam > 0 && (
+                  <button type="button" className="link" onClick={() => marcarTodos(g)}>Marcar todos os títulos ({g.titulos.length})</button>
+                )}
+              </div>
+              {g.titulos.map((c) => {
+                const onde = ocupadoPor(c);
+                const marcado = marcados.has(c.id);
+                const outra = marcado && outraCategoria(c);
+                return (
+                  <label key={c.id} className={`titulo ${marcado ? "marcado" : ""} ${onde ? "ocupado" : ""}`}>
+                    <input type="checkbox" checked={marcado} disabled={bloqueado || (Boolean(onde) && !marcado)} onChange={() => alternar(c)} />
+                    <span>
+                      <b>{c.mod}</b> · {c.cat}
+                      <small>Cód. {c.code}{c.school ? ` · Escola: ${c.school}` : ""}</small>
+                      {onde && !marcado && <em>Troféu já reservado em outra reserva</em>}
+                      {outra && <em>{outra}</em>}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          );
+        })}
       </div>
-      {aviso && <div className="alerta erro" role="alert">{aviso}</div>}
-      {sel && !bloqueado && outraCategoria(sel) && <div className="alerta info" role="status">{outraCategoria(sel)}</div>}
-      {sel && <FichaCampeao c={sel} />}
+      {selecionados.length > 0 && (
+        <div className="escolhidos">
+          <b>Troféus selecionados ({selecionados.length})</b>
+          <ul>
+            {selecionados.map((c) => (
+              <li key={c.id}>
+                <span><b>{c.name}</b> · {rotuloDivisao(c.div)} · {c.mod}</span>
+                {!bloqueado && <button type="button" className="link" onClick={() => alternar(c)}>Remover</button>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -643,23 +672,11 @@ export default function Formulario() {
         <p className="subtitulo-etapa">Quem da reserva recebe o troféu.</p>
         <div className="campeoes-chamada"><span aria-hidden="true">🏆</span><p><b>Não esqueça de indicar todos os campeões</b>, um a um, título por título.</p></div>
         <p className="intro">
-          Relacione os atletas campeões do ranking que estarão presentes na reserva. Escolha o ranking e a modalidade para ver os campeões do seu clube.
+          Escolha o ranking e marque cada título conquistado pelos atletas do seu clube que estarão presentes. Um atleta com mais de um título tem todos eles na mesma lista.
           Os acompanhantes não precisam ser relacionados por nome.
         </p>
-        {linhas.map((l, i) => (
-          <LinhaPremiado key={l.k} n={i + 1} linha={l} bloqueado={premiadosBloqueados}
-            ocupadoPor={ocupadoPor} outraCategoria={outraCategoria} usadosAqui={usadosAqui} clubePadrao={clubePadrao}
-            onChange={(nl) => setLinhas((ls) => ls.map((x) => (x.k === l.k ? nl : x)))}
-            onRemover={() => setLinhas((ls) => ls.filter((x) => x.k !== l.k))} />
-        ))}
-        {!premiadosBloqueados && (
-          <div>
-            <button type="button" className="botao ouro-botao" onClick={() => setLinhas((ls) => [...ls, novaLinha()])}>
-              + Adicionar atleta
-            </button>
-          </div>
-        )}
-        {linhas.length === 0 && <p style={{ margin: 0, color: "var(--cinza-600)" }}>Nenhum atleta relacionado nesta reserva até agora.</p>}
+        <SelecaoCampeoes linhas={linhas} setLinhas={setLinhas} bloqueado={premiadosBloqueados}
+          clubePadrao={clubePadrao} ocupadoPor={ocupadoPor} outraCategoria={outraCategoria} />
         <div className="resumo-pessoas">
           <span className="pilula">{pessoas} pessoa(s) reservadas</span>
           <span className="pilula ouro">{trofeus} troféu(s)</span>
@@ -669,7 +686,7 @@ export default function Formulario() {
         </div>
         {excesso && <div className="alerta erro">Há mais atletas premiados do que pessoas na reserva. Aumente as quantidades no passo 2.</div>}
         <p style={{ margin: 0, fontSize: 13, color: "var(--cinza-600)" }}>
-          Cada categoria vencida vale um troféu: inclua uma linha para cada uma. O atleta com mais de um troféu ocupa um só lugar no jantar. Troféu de Kata Equipe é recebido por um atleta da equipe presente na reserva.
+          Cada título marcado vale um troféu. O atleta com mais de um troféu ocupa um só lugar no jantar. Troféu de Kata Equipe é recebido por um atleta da equipe presente na reserva.
         </p>
         <div className="aviso-id">
           <p>

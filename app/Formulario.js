@@ -583,7 +583,7 @@ export default function Formulario({ encerradoInicial = false }) {
     if (soDigitos(f.responsavel_telefone).length < 10) return setErro("Informe o telefone/WhatsApp com DDD.");
     if (!reserva && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.responsavel_email.trim())) return setErro("Informe um e-mail válido do responsável pela reserva.");
     if (!f.associacao.trim()) return setErro("Informe a associação.");
-    if (!reserva || reserva.endereco) {
+    {
       if (f.endereco_nome.trim().length < 3) return setErro("Informe o nome de quem recebe os ingressos.");
       if (soDigitos(f.endereco_cep).length !== 8) return setErro("Informe o CEP do endereço de envio dos ingressos.");
       if (!f.endereco_rua.trim() || !f.endereco_numero.trim() || !f.endereco_bairro.trim() || !f.endereco_cidade.trim() || f.endereco_uf.trim().length !== 2)
@@ -1040,7 +1040,7 @@ export default function Formulario({ encerradoInicial = false }) {
       {!premiadosBloqueados || !reserva ? (
         <section className="cartao endereco-etapa">
           <h2><span className="passo">6</span>Endereço para envio dos ingressos <span className="obrig" aria-hidden="true">*</span></h2>
-          <p className="intro">Os ingressos serão enviados para este endereço. Confira com atenção: ele será usado na etiqueta do envelope.</p>
+          <p className="intro">Os ingressos serão enviados <strong>exatamente para este endereço</strong>, e não para o endereço do cadastro da FCK. Confira com atenção: ele vai direto na etiqueta do envelope, e a FCK não se responsabiliza por ingresso enviado a um endereço incorreto.</p>
           <div className="grade">
             <div className="campo" style={{ gridColumn: "1 / -1" }}>
               <label htmlFor="end-nome">Nome de quem recebe <span className="obrig" aria-hidden="true">*</span></label>

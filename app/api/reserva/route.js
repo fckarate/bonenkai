@@ -47,25 +47,21 @@ export async function POST(req) {
     const telefone = texto(d.responsavel_telefone, 40);
     const email = texto(d.responsavel_email, 120);
     const associacao = clubeDaAssociacao(professor.associacao);
-    // Endereço para envio dos ingressos (obrigatório em reserva nova; na edição só valida se já existir).
-    const enviouEndereco = ["cep", "rua", "numero", "bairro", "cidade", "uf"].some((k) => texto(d["endereco_" + k], 120));
-    let endereco = atual?.endereco || null;
-    if (!pedida || enviouEndereco) {
-      endereco = {
-        nome: texto(d.endereco_nome, 80),
-        cep: soDigitos(texto(d.endereco_cep, 12)),
-        rua: texto(d.endereco_rua, 120),
-        numero: texto(d.endereco_numero, 20),
-        complemento: texto(d.endereco_complemento, 60),
-        bairro: texto(d.endereco_bairro, 80),
-        cidade: texto(d.endereco_cidade, 80),
-        uf: texto(d.endereco_uf, 2).toUpperCase(),
-      };
-      if (endereco.nome.length < 3) return erro("Informe o nome de quem recebe os ingressos.");
-      if (endereco.cep.length !== 8) return erro("Informe o CEP do endereço de envio dos ingressos.");
-      if (!endereco.rua || !endereco.numero || !endereco.bairro || !endereco.cidade || endereco.uf.length !== 2)
-        return erro("Complete o endereço de envio dos ingressos (rua, número, bairro, cidade e UF).");
-    }
+    // Endereço para envio dos ingressos: obrigatório sempre (reserva nova ou edição).
+    const endereco = {
+      nome: texto(d.endereco_nome, 80),
+      cep: soDigitos(texto(d.endereco_cep, 12)),
+      rua: texto(d.endereco_rua, 120),
+      numero: texto(d.endereco_numero, 20),
+      complemento: texto(d.endereco_complemento, 60),
+      bairro: texto(d.endereco_bairro, 80),
+      cidade: texto(d.endereco_cidade, 80),
+      uf: texto(d.endereco_uf, 2).toUpperCase(),
+    };
+    if (endereco.nome.length < 3) return erro("Informe o nome de quem recebe os ingressos.");
+    if (endereco.cep.length !== 8) return erro("Informe o CEP do endereço de envio dos ingressos.");
+    if (!endereco.rua || !endereco.numero || !endereco.bairro || !endereco.cidade || endereco.uf.length !== 2)
+      return erro("Complete o endereço de envio dos ingressos (rua, número, bairro, cidade e UF).");
     if (nome.length < 3) return erro("Informe o nome completo do responsável pela reserva.");
     if (soDigitos(telefone).length < 10) return erro("Informe um telefone/WhatsApp com DDD.");
     if (!pedida && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erro("Informe um e-mail válido do responsável pela reserva.");
@@ -153,7 +149,7 @@ export async function POST(req) {
       responsavel_nome: nome,
       responsavel_telefone: telefone,
       responsavel_email: email,
-      ...(endereco ? { endereco } : {}),
+      endereco,
       associacao,
       ...qtd,
       pessoas,

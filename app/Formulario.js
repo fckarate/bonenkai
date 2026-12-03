@@ -166,10 +166,10 @@ export default function Formulario() {
       setInfo({ ...j, tomados: new Set(j.tomados || []) });
       const rv = j.reserva;
       setF({
-        responsavel_nome: rv?.responsavel_nome || "",
+        responsavel_nome: rv?.responsavel_nome || j.professor?.nome || "",
         responsavel_telefone: rv?.responsavel_telefone || "",
         responsavel_email: rv?.responsavel_email || "",
-        associacao: rv?.associacao || "",
+        associacao: rv?.associacao || j.professor?.associacao || "",
         qtd_0_5: rv?.qtd_0_5 ?? 0,
         qtd_6_10: rv?.qtd_6_10 ?? 0,
         qtd_11: rv?.qtd_11 ?? 0,
@@ -236,37 +236,42 @@ export default function Formulario() {
 
   if (etapa === "cpf") {
     return (
-      <>
-        <section className="cartao">
-          <h2>Reserva e confirmação</h2>
-          <p style={{ margin: 0 }}>
-            Noite de confraternização da FCK com entrega do <strong>Troféu Mérito Esportivo</strong> e jantar dançante.
-            Serão homenageados os campeões estaduais das <strong>Divisões A e B</strong> e do <strong>Ranking Escolar</strong>,
-            associações, árbitros e técnicos.
+      <div className="apresentacao">
+        <section className="trofeu-historia" aria-labelledby="titulo-trofeu">
+          <h2 id="titulo-trofeu">Troféu Durci Nascimento Mérito Esportivo</h2>
+          <p className="homenageados">
+            Homenagem aos atletas campeões dos Rankings Estaduais das <strong>Divisões A e B</strong> e do <strong>Ranking Escolar</strong>,
+            dirigentes, árbitros, clubes e demais pessoas premiadas pela FCK.
           </p>
-          <div className="grade">
-            {FAIXAS.map((x) => (
-              <div key={x.chave} className="pilula" style={{ textAlign: "center" }}>
-                {x.rotulo}: {x.preco ? brl(x.preco) : "não paga"}
-              </div>
-            ))}
-          </div>
-          <div className="alerta ouro">
-            <strong>Confirmação até quinta-feira, 10/12/2026</strong>
-            A reserva só vale com o comprovante de pagamento anexado neste formulário.
+          <div className="historia-texto">
+            <p>
+              Criado em 2009 com o nome de <strong>Troféu Santa Catarina Mérito Esportivo</strong>, o prêmio nasceu para reconhecer os atletas,
+              árbitros e dirigentes que mais se destacaram no karatê catarinense ao longo de cada temporada. A iniciativa partiu do Professor
+              Durci da Silva Nascimento, então presidente da FCK, que também instituiu em Santa Catarina o Bonenkai, a festa de encerramento do ano do karatê catarinense.
+            </p>
+            <p>
+              Em 2022, a premiação passou a se chamar <strong>Troféu Durci Nascimento Mérito Esportivo</strong>, em homenagem ao seu idealizador,
+              que presidiu a FCK de 2006 a 2021 e dedicou mais de quatro décadas ao karatê. Entregar este troféu a cada ano é também uma forma
+              de seguir o caminho que ele ajudou a construir.
+            </p>
           </div>
         </section>
-        <form className="cartao acesso" onSubmit={acessar}>
+        <form className="cartao acesso acesso-inicial" onSubmit={acessar}>
+          <p className="confirmacao-prazo">Confirmação até <strong>10/12/2026</strong></p>
           <h2>Acesso pelo CPF</h2>
-          <p className="intro">Digite o CPF de quem está fazendo a reserva. Com o mesmo CPF você volta depois para conferir ou alterar.</p>
+          <p className="acesso-orientacao" id="acesso-orientacao">
+            Acesso apenas para o professor principal do clube vinculado à FCK e previamente cadastrado pela Federação.
+          </p>
+          <label className="acesso-label" htmlFor="cpf">CPF do professor</label>
           <div className="cpf-linha">
             <input id="cpf" type="text" inputMode="numeric" autoComplete="off" placeholder="000.000.000-00"
-              value={cpf} onChange={(e) => setCpf(formatarCpf(e.target.value))} aria-label="CPF do responsável" />
+              value={cpf} onChange={(e) => setCpf(formatarCpf(e.target.value))} aria-describedby="acesso-orientacao" required />
             <button className="botao" disabled={carregando}>{carregando ? "Consultando…" : "Entrar"}</button>
           </div>
+          <p className="acesso-contato">CPF não cadastrado? Entre em contato com a FCK pelo <a href="mailto:fckarateoficial@gmail.com">fckarateoficial@gmail.com</a>.</p>
           {erro && <div className="alerta erro" role="alert">{erro}</div>}
         </form>
-      </>
+      </div>
     );
   }
 

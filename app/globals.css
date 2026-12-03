@@ -74,7 +74,7 @@ h1, h2, h3, .titulo { font-family: "Barlow Condensed", Arial, sans-serif; text-w
 
 /* Cabeçalho */
 header.topo { background: var(--surface); border-bottom: 1px solid var(--line); }
-header.topo::before { content: ''; display: block; height: 7px; background: linear-gradient(90deg, #cf142a 0 36%, #1a3a8a 36% 65%, #13883b 65%); }
+header.topo::before { content: ''; display: block; height: 3px; background: var(--verde); }
 .topo-barra { display: flex; align-items: center; gap: 18px; padding-block: 20px; }
 .identidade { display: flex; align-items: center; gap: 14px; min-width: 0; color: inherit; text-decoration: none; font: 900 21px/1.05 "Barlow Condensed", sans-serif; white-space: nowrap; }
 .crest { width: 61px; height: 72px; flex: none; object-fit: contain; }
@@ -85,10 +85,14 @@ body.dark .tema .lua { display: none; }
 .tema:focus-visible, .identidade:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
 
 /* Título do evento */
-.intro-evento { padding-block: clamp(32px, 6vw, 72px) 24px; border-bottom: 2px solid var(--line); margin-bottom: 8px; }
-.intro-evento h1 { margin: 0; font: italic 900 clamp(40px, 11vw, 104px)/.95 "Barlow Condensed", sans-serif; letter-spacing: -.025em; }
-.intro-evento .sub { margin: 14px 0 0; color: var(--muted); font-size: 13px; font-weight: 800; letter-spacing: .14em; }
-.intro-evento .local { display: inline-block; margin-top: 12px; padding: 4px 10px; background: var(--verde); color: #fff; font: 900 11px Barlow, sans-serif; letter-spacing: .12em; transform: skewX(-12deg); }
+.intro-evento { padding-block: clamp(32px, 5vw, 56px) 28px; border-bottom: 1px solid var(--line); margin-bottom: 8px; text-transform: none; }
+.intro-evento h1 { margin: 0; color: var(--verde); font: 800 clamp(48px, 8vw, 84px)/1 "Barlow Condensed", sans-serif; letter-spacing: -.025em; text-transform: uppercase; }
+body.dark .intro-evento h1 { color: var(--fck-dark-accent, #8cdaa7); }
+.intro-evento .sub { margin: 12px 0 0; color: var(--text); font-size: clamp(17px, 2.1vw, 22px); font-weight: 600; letter-spacing: 0; }
+.evento-detalhes { margin-top: 22px; display: grid; gap: 5px; color: var(--text); font-size: 15px; font-weight: 500; }
+.intro-evento .local { margin: 0; font-weight: 700; }
+.evento-data, .evento-endereco { margin: 0; }
+.evento-endereco { font-size: 13px; }
 
 main.container { padding-block: 16px 56px; display: grid; gap: 20px; }
 .rodape { text-align: center; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .14em; padding: 16px 16px 36px; border-top: 1px solid var(--line); }
@@ -134,6 +138,36 @@ input:disabled, select:disabled { opacity: .65; }
 .acesso { max-width: 560px; justify-self: center; width: 100%; }
 .cpf-linha { display: flex; gap: 10px; flex-wrap: wrap; }
 .cpf-linha input { flex: 1 1 200px; font-size: 22px; letter-spacing: .06em; }
+
+/* Apresentação pública: leitura tranquila, antes do acesso do professor. */
+.apresentacao { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; padding-top: 12px; text-transform: none; color: var(--text); }
+.trofeu-historia { padding-top: 7px; }
+.trofeu-historia h2 { margin: 0 0 16px; font: 700 clamp(27px, 3vw, 34px)/1.15 "Barlow Condensed", sans-serif; text-wrap: pretty; }
+.homenageados { margin: 0 0 24px; font-size: 17px; line-height: 1.65; font-weight: 500; }
+.historia-texto { font-size: 15px; font-weight: 500; line-height: 1.8; }
+.historia-texto p { margin: 0 0 18px; }
+.apresentacao strong { font-weight: 700; }
+.acesso-inicial { max-width: none; padding: 28px; gap: 16px; border-radius: 12px; }
+.acesso-inicial::before { display: none; }
+.confirmacao-prazo { margin: 0 0 8px; padding-bottom: 20px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 500; }
+.acesso-inicial > h2 { margin: 0; font: 700 30px/1.15 "Barlow Condensed", sans-serif; letter-spacing: 0; }
+.acesso-orientacao { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.6; }
+.acesso-label { margin-bottom: -8px; font-size: 13px; font-weight: 700; }
+.acesso-inicial .cpf-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.acesso-inicial input { border-radius: 6px; background: var(--surface); font-size: 18px; font-weight: 500; letter-spacing: .02em; }
+.acesso-inicial .botao { border-radius: 6px; background: var(--text); color: var(--surface); font-size: 14px; letter-spacing: 0; text-transform: none; }
+.acesso-inicial .botao:hover { opacity: .85; }
+.acesso-contato { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.65; }
+.acesso-contato a { color: inherit; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.acesso-inicial .alerta { font-weight: 500; letter-spacing: 0; line-height: 1.6; }
+@media (max-width: 800px) {
+  .apresentacao { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .acesso-inicial { padding: 24px; }
+}
+@media (max-width: 380px) {
+  .acesso-inicial { padding: 20px; }
+  .acesso-inicial .cpf-linha { grid-template-columns: minmax(0, 1fr); }
+}
 
 .alerta { border-radius: 4px; padding: 12px 14px; font-size: 13px; letter-spacing: .04em; }
 .alerta.erro { background: var(--erro-claro); color: var(--erro); border: 1px solid var(--erro-borda); }

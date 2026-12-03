@@ -3,6 +3,7 @@ import { lerReserva, salvarReserva, salvarComprovante, todasReservas, apagar } f
 import { FAIXAS, MAX_POR_FAIXA, calcularTotal, prazoEncerrado, MSG_PRAZO } from "@/lib/evento";
 import { CAMPEAO_POR_ID, chavePessoa } from "@/lib/campeoes";
 import { publica } from "@/lib/publica";
+import { professorPorCpf, MSG_ACESSO } from "@/lib/professores";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,6 +26,7 @@ export async function POST(req) {
 
     const cpf = soDigitos(d.cpf);
     if (!cpfValido(cpf)) return erro("CPF inválido.");
+    if (!(await professorPorCpf(cpf))) return erro(MSG_ACESSO, 403);
     const nome = texto(d.responsavel_nome);
     const telefone = texto(d.responsavel_telefone, 40);
     const email = texto(d.responsavel_email, 120);

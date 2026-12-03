@@ -863,11 +863,11 @@ export default function Formulario({ encerradoInicial = false }) {
             <strong>Atenção:</strong> o atleta que vai receber o troféu deve apresentar <strong>documento de identificação com foto</strong> no dia do evento.
             Somente o próprio atleta pode retirar o seu troféu.
           </p>
-        </div>
-        <label className="check">
+          <label className="check">
           <input type="checkbox" checked={f.aceite} onChange={set("aceite")} disabled={premiadosBloqueados} />
           Li e concordo: cada troféu só será entregue ao próprio atleta, mediante documento de identificação.{linhas.length === 0 && <span className="ajuda"> (necessário só se houver atleta campeão)</span>}
-        </label>
+          </label>
+        </div>
       </section>
 
       <section className="cartao comprovante-etapa">

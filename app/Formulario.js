@@ -3,7 +3,7 @@
 import { Fragment, useMemo, useState } from "react";
 import { cpfValido, formatarCpf, soDigitos } from "@/lib/cpf";
 import {
-  FAIXAS, MAX_POR_FAIXA, PAGAMENTO, DIVISOES, MODALIDADES,
+  EVENTO, FAIXAS, MAX_POR_FAIXA, PAGAMENTO, DIVISOES, MODALIDADES,
   calcularTotal, brl, rotuloDivisao,
 } from "@/lib/evento";
 import { CAMPEOES, CAMPEAO_POR_ID, chavePessoa, chaveClube, clubeDaAssociacao } from "@/lib/campeoes";
@@ -340,45 +340,93 @@ export default function Formulario() {
 
   if (etapa === "cpf") {
     return (
-      <div className="apresentacao">
-        <section className="trofeu-historia" aria-labelledby="titulo-trofeu">
-          <h2 id="titulo-trofeu">Troféu Durci Nascimento Mérito Esportivo</h2>
-          <p className="homenageados">
-            Homenagem aos atletas campeões dos Rankings Estaduais das <strong>Divisões A e B</strong> e do <strong>Ranking Escolar</strong>,
-            dirigentes, árbitros, clubes e demais pessoas premiadas pela FCK.
-          </p>
-          <div className="historia-texto">
-            <p>
-              Criado em 2009 com o nome de <strong>Troféu Santa Catarina Mérito Esportivo</strong>, o prêmio nasceu para reconhecer os atletas,
-              árbitros e dirigentes que mais se destacaram no karatê catarinense ao longo de cada temporada. A iniciativa partiu do Professor
-              Durci da Silva Nascimento, então presidente da FCK, que também instituiu em Santa Catarina o Bonenkai, a festa de encerramento do ano do karatê catarinense.
-            </p>
-            <p>
-              Em 2022, a premiação passou a se chamar <strong>Troféu Durci Nascimento Mérito Esportivo</strong>, em homenagem ao seu idealizador,
-              que presidiu a FCK de 2006 a 2021 e dedicou mais de quatro décadas ao karatê. Entregar este troféu a cada ano é também uma forma
-              de seguir o caminho que ele ajudou a construir.
-            </p>
+      <div className="landing">
+        <section className="hero" aria-labelledby="titulo-evento">
+          <div className="hero-fundo" aria-hidden="true" />
+          <div className="hero-conteudo">
+            <span className="hero-selo">Troféu Durci Nascimento · Mérito Esportivo</span>
+            <h1 id="titulo-evento">{EVENTO.nome}</h1>
+            <p className="hero-sub">{EVENTO.subtitulo}</p>
+            <p className="hero-texto">{EVENTO.reservas}</p>
+            <ul className="hero-info">
+              <li><span className="ico" aria-hidden="true">📅</span><div><b>{EVENTO.data}</b><small>Data do evento</small></div></li>
+              <li><span className="ico" aria-hidden="true">🕠</span><div><b>{EVENTO.recepcao.replace("Recepção a partir das ", "")}</b><small>Recepção dos convidados</small></div></li>
+              <li><span className="ico" aria-hidden="true">🏆</span><div><b>{EVENTO.entrega.replace("Entrega dos troféus a partir das ", "")}</b><small>Entrega dos troféus</small></div></li>
+              <li><span className="ico" aria-hidden="true">📍</span><div><b>{EVENTO.local}</b><small>{EVENTO.endereco}</small></div></li>
+            </ul>
           </div>
         </section>
-        <form className="cartao acesso acesso-inicial" onSubmit={acessar}>
-          <p className="confirmacao-prazo">Data limite para reservas: <strong>até 10/12/2026</strong></p>
-          <a className="verificar-link" href="/verificar">
-            <strong>Verificar reserva de atleta campeão →</strong>
-            <span>Consulta pública, sem CPF: veja se o professor já fez a sua.</span>
-          </a>
-          <h2>Acesso pelo CPF</h2>
-          <p className="acesso-orientacao" id="acesso-orientacao">
-            Acesso apenas para o professor principal do clube vinculado à FCK e previamente cadastrado pela Federação.
-          </p>
-          <label className="acesso-label" htmlFor="cpf">CPF do professor</label>
-          <div className="cpf-linha">
-            <input id="cpf" type="text" inputMode="numeric" autoComplete="off" placeholder="000.000.000-00"
-              value={cpf} onChange={(e) => setCpf(formatarCpf(e.target.value))} aria-describedby="acesso-orientacao" required />
-            <button className="botao" disabled={carregando}>{carregando ? "Consultando…" : "Entrar"}</button>
+
+        <div className="landing-grade">
+          <div className="landing-coluna">
+            <section className="bloco" aria-labelledby="como-funciona">
+              <h2 id="como-funciona">Como funciona</h2>
+              <ol className="passos">
+                <li><span>1</span><div><b>Acesse com o CPF</b><p>O professor principal do clube entra com o CPF cadastrado pela FCK.</p></div></li>
+                <li><span>2</span><div><b>Reserve os lugares</b><p>Informe quantas pessoas vão e indique os atletas que recebem troféu.</p></div></li>
+                <li><span>3</span><div><b>Envie o comprovante</b><p>Pague por Pix e anexe o comprovante. A FCK confere e confirma.</p></div></li>
+              </ol>
+            </section>
+
+            <section className="bloco" aria-labelledby="valores">
+              <h2 id="valores">Valores por pessoa</h2>
+              <div className="precos">
+                {FAIXAS.map((x) => (
+                  <div key={x.chave} className={`preco-card ${x.preco ? "" : "gratis"}`}>
+                    <small>{x.rotulo}</small>
+                    <b>{x.preco ? brl(x.preco) : "Gratuito"}</b>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="bloco trofeu-historia" aria-labelledby="titulo-trofeu">
+              <h2 id="titulo-trofeu">Troféu Durci Nascimento Mérito Esportivo</h2>
+              <p className="homenageados">
+                Homenagem aos atletas campeões dos Rankings Estaduais das <strong>Divisões A e B</strong> e do <strong>Ranking Escolar</strong>,
+                dirigentes, árbitros, clubes e demais pessoas premiadas pela FCK.
+              </p>
+              <div className="historia-texto">
+                <p>
+                  Criado em 2009 com o nome de <strong>Troféu Santa Catarina Mérito Esportivo</strong>, o prêmio nasceu para reconhecer os atletas,
+                  árbitros e dirigentes que mais se destacaram no karatê catarinense ao longo de cada temporada. A iniciativa partiu do Professor
+                  Durci da Silva Nascimento, então presidente da FCK, que também instituiu em Santa Catarina o Bonenkai, a festa de encerramento do ano do karatê catarinense.
+                </p>
+                <p>
+                  Em 2022, a premiação passou a se chamar <strong>Troféu Durci Nascimento Mérito Esportivo</strong>, em homenagem ao seu idealizador,
+                  que presidiu a FCK de 2006 a 2021 e dedicou mais de quatro décadas ao karatê. Entregar este troféu a cada ano é também uma forma
+                  de seguir o caminho que ele ajudou a construir.
+                </p>
+              </div>
+            </section>
           </div>
-          <p className="acesso-contato">CPF não cadastrado? Entre em contato com a FCK pelo <a href="mailto:fckarateoficial@gmail.com">fckarateoficial@gmail.com</a>.</p>
-          {erro && <div className="alerta erro" role="alert">{erro}</div>}
-        </form>
+
+          <aside className="landing-lado">
+            <form className="acesso-cartao" onSubmit={acessar}>
+              <span className="prazo-pill">⏳ Reservas até 10/12/2026</span>
+              <h2>Acesso pelo CPF</h2>
+              <p className="acesso-orientacao" id="acesso-orientacao">
+                Acesso apenas para o professor principal do clube vinculado à FCK e previamente cadastrado pela Federação.
+              </p>
+              <label className="acesso-label" htmlFor="cpf">CPF do professor</label>
+              <div className="cpf-linha">
+                <input id="cpf" type="text" inputMode="numeric" autoComplete="off" placeholder="000.000.000-00"
+                  value={cpf} onChange={(e) => setCpf(formatarCpf(e.target.value))} aria-describedby="acesso-orientacao" required />
+                <button className="botao" disabled={carregando}>{carregando ? "Consultando…" : "Entrar"}</button>
+              </div>
+              {erro && <div className="alerta erro" role="alert">{erro}</div>}
+              <p className="acesso-contato">CPF não cadastrado? Fale com a FCK pelo <a href="mailto:fckarateoficial@gmail.com">fckarateoficial@gmail.com</a>.</p>
+            </form>
+            <a className="verificar-card" href="/verificar">
+              <span className="ico" aria-hidden="true">🔎</span>
+              <div>
+                <strong>Verificar reserva de atleta campeão</strong>
+                <span>Consulta pública, sem CPF: veja se o professor já fez a reserva.</span>
+              </div>
+              <i aria-hidden="true">→</i>
+            </a>
+          </aside>
+        </div>
       </div>
     );
   }

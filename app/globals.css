@@ -274,3 +274,81 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .verificacao-grupo { display: grid; gap: 8px; }
 .verificacao-grupo h3 { margin: 0; color: var(--verde); font: 900 20px/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
 .verificacao-grupo p { margin: 0; }
+
+/* ===== Página inicial moderna ===== */
+.faixa-evento { background: var(--verde-esc); color: #fff; font-size: 12px; letter-spacing: .08em; }
+.faixa-evento .container { display: flex; flex-wrap: wrap; gap: 4px 14px; padding-block: 9px; align-items: baseline; }
+.faixa-evento b { font: 800 15px "Barlow Condensed", sans-serif; letter-spacing: .06em; }
+body:has(.hero) .faixa-evento { display: none; }
+body:has(.landing) main.container { padding-top: 0; }
+
+.landing { display: grid; gap: 28px; text-transform: none; color: var(--text); }
+.hero { position: relative; overflow: hidden; margin-top: 20px; border-radius: 20px; color: #fff; background: linear-gradient(135deg, #044a1e 0%, #087b32 45%, #1a3a8a 100%); }
+.hero-fundo { position: absolute; inset: 0; background:
+  radial-gradient(circle at 88% 12%, rgba(255,255,255,.18), transparent 38%),
+  radial-gradient(circle at 5% 100%, rgba(207,20,42,.45), transparent 42%),
+  repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 2px, transparent 2px 14px); }
+.hero-conteudo { position: relative; padding: clamp(28px, 5vw, 60px); display: grid; gap: 14px; }
+.hero-selo { justify-self: start; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.32); font: 800 11px Barlow, sans-serif; letter-spacing: .14em; text-transform: uppercase; backdrop-filter: blur(4px); }
+.hero h1 { margin: 0; font: italic 900 clamp(56px, 12vw, 124px)/.9 "Barlow Condensed", sans-serif; letter-spacing: -.02em; text-transform: uppercase; text-shadow: 0 4px 24px rgba(0,0,0,.25); }
+.hero-sub { margin: 0; font: 700 clamp(20px, 3vw, 30px)/1.2 "Barlow Condensed", sans-serif; letter-spacing: .02em; text-transform: uppercase; }
+.hero-texto { margin: 0; max-width: 620px; font-size: 16px; font-weight: 500; line-height: 1.6; opacity: .92; }
+.hero-info { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.hero-info li { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(6px); }
+.hero-info .ico { font-size: 24px; }
+.hero-info b { display: block; font: 800 20px/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+.hero-info small { display: block; margin-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: .04em; opacity: .8; line-height: 1.35; }
+
+.landing-grade { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: clamp(24px, 4vw, 48px); align-items: start; }
+.landing-coluna { display: grid; gap: 22px; }
+.landing-lado { position: sticky; top: 16px; display: grid; gap: 14px; }
+.bloco { padding: 26px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.bloco > h2 { margin: 0 0 16px; font: 800 clamp(24px, 3vw, 32px)/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--verde); }
+body.dark .bloco > h2 { color: var(--fck-dark-accent, #8cdaa7); }
+.bloco.trofeu-historia { padding-top: 26px; }
+.passos { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.passos li { display: flex; gap: 14px; align-items: flex-start; }
+.passos li > span { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--vermelho); color: #fff; font: 900 18px "Barlow Condensed", sans-serif; }
+.passos b { font-size: 16px; font-weight: 700; }
+.passos p { margin: 2px 0 0; color: var(--muted); font-size: 14px; font-weight: 500; line-height: 1.5; }
+.precos { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.preco-card { padding: 16px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); display: grid; gap: 4px; }
+.preco-card small { color: var(--muted); font-size: 12px; font-weight: 600; }
+.preco-card b { font: 900 30px/1 "Barlow Condensed", sans-serif; color: var(--azul); }
+body.dark .preco-card b { color: #8fb0ff; }
+.preco-card.gratis b { color: var(--verde); }
+body.dark .preco-card.gratis b { color: var(--fck-dark-accent, #8cdaa7); }
+
+.acesso-cartao { display: grid; gap: 14px; padding: 28px; border-radius: 20px; color: #fff; background: linear-gradient(160deg, #1a3a8a 0%, #0f2560 100%); box-shadow: 0 24px 48px -24px rgba(15,37,96,.7); }
+.acesso-cartao h2 { margin: 0; font: 800 34px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+.prazo-pill { justify-self: start; padding: 6px 12px; border-radius: 99px; background: #f6d365; color: #3d2a00; font: 800 11px Barlow, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.acesso-cartao .acesso-orientacao { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.55; opacity: .9; }
+.acesso-cartao .acesso-label { margin: 0; color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.acesso-cartao .cpf-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.acesso-cartao input { min-height: 54px; border: 2px solid transparent; border-radius: 12px; background: #fff; color: #161d18; font: 600 20px Barlow, sans-serif; letter-spacing: .03em; }
+.acesso-cartao input:focus-visible { outline: 3px solid #f6d365; outline-offset: 1px; }
+.acesso-cartao .botao { min-height: 54px; border-radius: 12px; background: var(--vermelho); color: #fff; font-size: 15px; letter-spacing: .06em; padding-inline: 24px; }
+.acesso-cartao .botao:hover { background: #a30f20; }
+.acesso-cartao .acesso-contato { margin: 0; font-size: 13px; font-weight: 500; opacity: .85; }
+.acesso-cartao .acesso-contato a { color: #fff; text-underline-offset: 3px; }
+.acesso-cartao .alerta.erro { background: #fff; }
+
+.verificar-card { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--ok-borda); background: var(--verde-claro); color: var(--text); text-decoration: none; transition: transform .15s; }
+.verificar-card:hover { transform: translateY(-2px); }
+.verificar-card .ico { font-size: 26px; }
+.verificar-card div { flex: 1; display: grid; gap: 2px; }
+.verificar-card strong { font-size: 15px; font-weight: 700; }
+.verificar-card div span { font-size: 13px; font-weight: 500; color: var(--muted); }
+.verificar-card i { font-style: normal; font-size: 22px; color: var(--verde); }
+.verificar-card:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
+
+@media (max-width: 900px) {
+  .landing-grade { grid-template-columns: minmax(0, 1fr); }
+  .landing-lado { position: static; order: -1; }
+  .hero { border-radius: 16px; }
+}
+@media (max-width: 420px) {
+  .acesso-cartao { padding: 22px 18px; }
+  .acesso-cartao .cpf-linha { grid-template-columns: minmax(0, 1fr); }
+  .bloco { padding: 20px 16px; }
+}

@@ -35,16 +35,10 @@ export default function RootLayout({ children }) {
             </button>
           </div>
         </header>
-        <div className="container intro-evento">
-          <h1>{EVENTO.nome}</h1>
-          <p className="sub">{EVENTO.subtitulo}</p>
-          <p className="sobre-reservas">{EVENTO.reservas}</p>
-          <div className="evento-detalhes">
-            <p className="local">{EVENTO.local}</p>
-            <p className="evento-endereco">{EVENTO.endereco}</p>
-            <p className="evento-data">{EVENTO.data}</p>
-            <p className="evento-hora">{EVENTO.recepcao}</p>
-            <p className="evento-hora">{EVENTO.entrega}</p>
+        <div className="faixa-evento">
+          <div className="container">
+            <b>{EVENTO.nome}</b>
+            <span>{EVENTO.data} · {EVENTO.local}</span>
           </div>
         </div>
         <main className="container">{children}</main>

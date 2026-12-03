@@ -6,7 +6,7 @@ import {
   FAIXAS, MAX_POR_FAIXA, PAGAMENTO, DIVISOES, MODALIDADES,
   calcularTotal, brl, rotuloDivisao,
 } from "@/lib/evento";
-import { CAMPEOES, CAMPEAO_POR_ID, chavePessoa, mesmoPremiado, chaveClube, clubeDaAssociacao } from "@/lib/campeoes";
+import { CAMPEOES, CAMPEAO_POR_ID, chavePessoa, chaveClube, clubeDaAssociacao } from "@/lib/campeoes";
 import { MAX_COMPROVANTE_MB, MAX_COMPROVANTE_BYTES } from "@/lib/comprovante-regras";
 import "./premiados.css";
 
@@ -61,7 +61,7 @@ function FichaCampeao({ c }) {
   );
 }
 
-function LinhaPremiado({ n, linha, onChange, onRemover, ocupadoPor, usadosAqui, bloqueado, clubePadrao }) {
+function LinhaPremiado({ n, linha, onChange, onRemover, ocupadoPor, outraCategoria, usadosAqui, bloqueado, clubePadrao }) {
   const [busca, setBusca] = useState("");
   const [aviso, setAviso] = useState("");
 
@@ -127,7 +127,7 @@ function LinhaPremiado({ n, linha, onChange, onRemover, ocupadoPor, usadosAqui, 
               return (
                 <option key={c.id} value={c.id} disabled={repetido}>
                   {c.name} — Cód. {c.code} · {c.cat} · {c.assoc}
-                  {onde && !bloqueado ? " (já está em outra reserva)" : repetido ? " (já incluído)" : ""}
+                  {onde && !bloqueado ? " (troféu já reservado)" : repetido ? " (já incluído)" : ""}
                 </option>
               );
             })}
@@ -135,6 +135,7 @@ function LinhaPremiado({ n, linha, onChange, onRemover, ocupadoPor, usadosAqui, 
         </div>
       </div>
       {aviso && <div className="alerta erro" role="alert">{aviso}</div>}
+      {sel && !bloqueado && outraCategoria(sel) && <div className="alerta info" role="status">{outraCategoria(sel)}</div>}
       {sel && <FichaCampeao c={sel} />}
     </div>
   );
@@ -212,27 +213,37 @@ export default function Formulario() {
   const reservas = info?.reservas || [];
   const ativas = reservas.filter((r) => r.status !== "cancelada").length;
   const numero = reserva ? reservas.findIndex((r) => r.chave === reserva.chave) + 1 : reservas.length + 1;
-  // Diz onde o atleta (ou o troféu) já está; "" quando está livre.
+  const outrasMinhas = reservas.map((r, i) => ({ ...r, n: i + 1 }))
+    .filter((r) => r.chave !== reserva?.chave && r.status !== "cancelada");
+
+  // Diz onde este troféu já está; "" quando está livre.
   function ocupadoPor(c) {
-    const i = reservas.findIndex((r) => r.chave !== reserva?.chave && r.status !== "cancelada"
-      && (r.premiados || []).some((p) => mesmoPremiado(p, c)));
-    if (i >= 0) return `já está na sua Reserva ${i + 1} (${reservas[i].protocolo}). O mesmo atleta não pode ser incluído em outra reserva.`;
-    if ((info?.tomados || []).some((p) => mesmoPremiado(p, c)))
-      return "já foi incluído em outra reserva. Fale com a FCK se houver engano.";
+    const r = outrasMinhas.find((x) => (x.premiados || []).some((p) => p.id === c.id));
+    if (r) return `(${c.mod}) já está na sua Reserva ${r.n} (${r.protocolo}). O mesmo troféu não pode ser incluído de novo.`;
+    if ((info?.tomados || []).some((p) => p.id === c.id))
+      return `(${c.mod}) já foi incluído em outra reserva. Fale com a FCK se houver engano.`;
     return "";
   }
-  // Reserva enviada é só para consulta; se a FCK recusar o pagamento, aceita apenas novo comprovante.
+
+  // Mesmo atleta, outra categoria, em reserva diferente: é mais um troféu, sem novo lugar.
+  function outraCategoria(c) {
+    const k = chavePessoa(c);
+    const r = k && outrasMinhas.find((x) => (!reserva || x.criado_em < reserva.criado_em) && (x.premiados || []).some((p) => chavePessoa(p) === k));
+    return r ? `${c.name} já está na sua Reserva ${r.n} por outra categoria. Este é mais um troféu e não ocupa um novo lugar no jantar.` : "";
+  }
   const bloqueado = Boolean(info?.encerrado || reserva);
   const reenvio = Boolean(!info?.encerrado && reserva?.status === "recusada");
   const podeEnviar = !bloqueado || reenvio;
   const total = f ? calcularTotal(f) : 0;
   const pessoas = f ? FAIXAS.reduce((s, x) => s + Number(f[x.chave] || 0), 0) : 0;
   const selecionados = linhas.map((l) => CAMPEAO_POR_ID[l.id]).filter(Boolean);
-  const pessoasPremiadas = new Set(selecionados.map(chavePessoa).filter(Boolean)).size;
+  const clubePadrao = clubeDaAssociacao(info?.professor?.associacao);
+  const trofeus = selecionados.length;
+  const doJantar = selecionados.filter((c) => !outraCategoria(c));
+  const pessoasPremiadas = new Set(doJantar.map(chavePessoa).filter(Boolean)).size;
   const equipes = selecionados.filter((c) => c.mod === "Kata Equipe").length;
   const acompanhantes = Math.max(0, pessoas - pessoasPremiadas);
   const excesso = pessoasPremiadas > pessoas;
-  const clubePadrao = clubeDaAssociacao(info?.professor?.associacao);
   const usadosAqui = new Set(linhas.map((l) => l.id).filter(Boolean));
   const set = (k) => (e) => setF((o) => ({ ...o, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
 
@@ -377,7 +388,8 @@ export default function Formulario() {
         </div>
         <div className="resumo-pessoas">
           <span className="pilula">{salvo.pessoas} pessoa(s)</span>
-          <span className="pilula ouro">{salvo.pessoas_premiadas} premiado(s)</span>
+          <span className="pilula ouro">{salvo.premiados?.length || 0} troféu(s)</span>
+          <span className="pilula">{salvo.pessoas_premiadas} atleta(s) premiado(s)</span>
           <span className="pilula">{salvo.acompanhantes} acompanhante(s)</span>
           <span className="pilula">Total {brl(salvo.valor_total)}</span>
         </div>
@@ -422,6 +434,7 @@ export default function Formulario() {
             </div>
             <div className="resumo-pessoas">
               <span className="pilula">{r.pessoas} pessoa(s)</span>
+              <span className="pilula ouro">{r.premiados?.length || 0} troféu(s)</span>
               <span className="pilula">Total {brl(r.valor_total)}</span>
             </div>
             <div><button type="button" className="botao sec" onClick={() => abrirReserva(r)}>{r.status === "recusada" && !info.encerrado ? "Enviar novo comprovante" : "Ver reserva"}</button></div>
@@ -535,7 +548,7 @@ export default function Formulario() {
         </p>
         {linhas.map((l, i) => (
           <LinhaPremiado key={l.k} n={i + 1} linha={l} bloqueado={bloqueado}
-            ocupadoPor={ocupadoPor} usadosAqui={usadosAqui} clubePadrao={clubePadrao}
+            ocupadoPor={ocupadoPor} outraCategoria={outraCategoria} usadosAqui={usadosAqui} clubePadrao={clubePadrao}
             onChange={(nl) => setLinhas((ls) => ls.map((x) => (x.k === l.k ? nl : x)))}
             onRemover={() => setLinhas((ls) => ls.filter((x) => x.k !== l.k))} />
         ))}
@@ -549,13 +562,14 @@ export default function Formulario() {
         {linhas.length === 0 && <p style={{ margin: 0, color: "var(--cinza-600)" }}>Nenhum atleta relacionado nesta reserva até agora.</p>}
         <div className="resumo-pessoas">
           <span className="pilula">{pessoas} pessoa(s) reservadas</span>
-          <span className={`pilula ${excesso ? "ruim" : "ouro"}`}>{pessoasPremiadas} atleta(s) premiado(s)</span>
+          <span className="pilula ouro">{trofeus} troféu(s)</span>
+          <span className={`pilula ${excesso ? "ruim" : ""}`}>{pessoasPremiadas} atleta(s) premiado(s)</span>
           <span className="pilula">{acompanhantes} acompanhante(s)</span>
-          {equipes > 0 && <span className="pilula ouro">{equipes} troféu(s) de equipe</span>}
+          {equipes > 0 && <span className="pilula">{equipes} de equipe</span>}
         </div>
         {excesso && <div className="alerta erro">Há mais atletas premiados do que pessoas na reserva. Aumente as quantidades no passo 2.</div>}
         <p style={{ margin: 0, fontSize: 13, color: "var(--cinza-600)" }}>
-          O atleta campeão em mais de uma categoria conta como uma pessoa só. Troféu de Kata Equipe é recebido por um atleta da equipe presente na reserva.
+          Cada categoria vencida vale um troféu: inclua uma linha para cada uma. O atleta com mais de um troféu ocupa um só lugar no jantar. Troféu de Kata Equipe é recebido por um atleta da equipe presente na reserva.
         </p>
         <div className="aviso-id">
           <p>

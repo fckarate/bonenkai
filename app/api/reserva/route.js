@@ -2,7 +2,7 @@ import { soDigitos, cpfValido } from "@/lib/cpf";
 import { randomUUID } from "node:crypto";
 import { chaveDe, lerReserva, salvarReserva, salvarComprovante, todasReservas, apagar } from "@/lib/store";
 import { FAIXAS, MAX_POR_FAIXA, calcularTotal, prazoEncerrado, MSG_PRAZO, MSG_SEM_ALTERACAO } from "@/lib/evento";
-import { CAMPEAO_POR_ID, chavePessoa, mesmoPremiado, chaveClube, clubeDaAssociacao } from "@/lib/campeoes";
+import { CAMPEAO_POR_ID, chavePessoa, chaveClube, clubeDaAssociacao } from "@/lib/campeoes";
 import { publica } from "@/lib/publica";
 import { professorPorCpf, MSG_ACESSO } from "@/lib/professores";
 import { lerEnvio, envioCompleto } from "@/lib/comprovante-upload";
@@ -70,23 +70,28 @@ export async function POST(req) {
         return erro("Selecione apenas atletas do clube vinculado ao seu cadastro na FCK.", 403);
       premiados.push(c);
     }
-    const pessoasPremiadas = new Set(premiados.map(chavePessoa).filter(Boolean)).size;
-    if (pessoasPremiadas > pessoas)
-      return erro(`Há ${pessoasPremiadas} atletas premiados, mas só ${pessoas} pessoa(s) na reserva. Aumente a quantidade de pessoas.`);
-
     const chave = pedida || `${cpf}-${randomUUID().slice(0, 8)}`;
     const demais = (await todasReservas()).filter((r) => chaveDe(r) !== chave);
     const outras = demais.filter((r) => r.status !== "cancelada");
     const minhas = [...demais, ...(atual ? [atual] : [])]
       .filter((r) => r.cpf === cpf)
       .sort((a, b) => (a.criado_em < b.criado_em ? -1 : 1));
+    // Cada categoria vencida é um troféu: só não pode repetir o mesmo troféu.
     for (const p of premiados) {
-      const dono = outras.find((r) => (r.premiados || []).some((x) => mesmoPremiado(x, p)));
+      const dono = outras.find((r) => (r.premiados || []).some((x) => x.id === p.id));
       if (!dono) continue;
       if (dono.cpf === cpf)
-        return erro(`${p.name} já está na sua Reserva ${minhas.indexOf(dono) + 1} (${dono.protocolo}). O mesmo atleta não pode ser incluído em outra reserva.`, 409);
-      return erro(`${p.name} já foi incluído em outra reserva (${dono.associacao}). Fale com a FCK se houver engano.`, 409);
+        return erro(`${p.name} (${p.mod}, cód. ${p.code}) já está na sua Reserva ${minhas.indexOf(dono) + 1} (${dono.protocolo}). O mesmo troféu não pode ser incluído de novo.`, 409);
+      return erro(`${p.name} (cód. ${p.code}) já foi incluído em outra reserva (${dono.associacao}). Fale com a FCK se houver engano.`, 409);
     }
+
+    // Quem já tem lugar em uma reserva anterior do professor não ocupa outro nesta.
+    const comLugar = new Set(outras
+      .filter((r) => r.cpf === cpf && (!atual || r.criado_em < atual.criado_em))
+      .flatMap((r) => (r.premiados || []).map(chavePessoa)));
+    const pessoasPremiadas = new Set(premiados.map(chavePessoa).filter((k) => k && !comLugar.has(k))).size;
+    if (pessoasPremiadas > pessoas)
+      return erro(`Há ${pessoasPremiadas} atletas premiados, mas só ${pessoas} pessoa(s) na reserva. Aumente a quantidade de pessoas.`);
 
     let comprovante = atual?.comprovante || null;
     const temArquivo = arquivo && typeof arquivo === "object" && arquivo.size > 0;

@@ -77,7 +77,7 @@ export default function Admin() {
       reservas: ativas.length, confirmadas: conf.length,
       pendentes: ativas.filter((r) => r.status === "pendente").length,
       pessoas: s("pessoas"), q05: s("qtd_0_5"), q610: s("qtd_6_10"), q11: s("qtd_11"),
-      premiados: s("pessoas_premiadas"), valor: s("valor_total"), valorConf: s("valor_total", conf),
+      premiados: s("pessoas_premiadas"), trofeus: ativas.reduce((a, r) => a + (r.premiados?.length || 0), 0), valor: s("valor_total"), valorConf: s("valor_total", conf),
     };
   }, [ativas]);
   const visiveis = (lista || []).filter((r) => filtro === "todas" || r.status === filtro);
@@ -118,7 +118,7 @@ export default function Admin() {
           <span className="pilula" style={{ background: "var(--verde-claro)" }}>{tot.confirmadas} confirmadas</span>
           <span className="pilula" style={{ background: "#fff4d6" }}>{tot.pendentes} em análise</span>
           <span className="pilula">{tot.pessoas} pessoas ({tot.q05} de 0-5 · {tot.q610} de 6-10 · {tot.q11} de 11+)</span>
-          <span className="pilula ouro">{tot.premiados} atletas premiados</span>
+          <span className="pilula ouro">{tot.trofeus} troféus · {tot.premiados} atletas premiados</span>
           <span className="pilula">Previsto {brl(tot.valor)}</span>
           <span className="pilula" style={{ background: "var(--verde-claro)" }}>Confirmado {brl(tot.valorConf)}</span>
         </div>
@@ -152,7 +152,7 @@ export default function Admin() {
             <span className="pilula">0-5: {r.qtd_0_5}</span>
             <span className="pilula">6-10: {r.qtd_6_10}</span>
             <span className="pilula">11+: {r.qtd_11}</span>
-            <span className="pilula">{r.pessoas} pessoas · {r.pessoas_premiadas} premiados · {r.acompanhantes} acompanhantes</span>
+            <span className="pilula">{r.pessoas} pessoas · {r.premiados?.length || 0} troféus · {r.pessoas_premiadas} atletas premiados · {r.acompanhantes} acompanhantes</span>
             <span className="pilula" style={{ background: "var(--preto)", color: "#fff", borderColor: "var(--preto)" }}>{brl(r.valor_total)}</span>
           </div>
           {r.premiados?.length > 0 && (

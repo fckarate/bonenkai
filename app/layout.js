@@ -41,8 +41,10 @@ export default function RootLayout({ children }) {
           <p className="sobre-reservas">{EVENTO.reservas}</p>
           <div className="evento-detalhes">
             <p className="local">{EVENTO.local}</p>
-            {EVENTO.data && <p className="evento-data">{EVENTO.data}</p>}
-            {EVENTO.endereco && <p className="evento-endereco">{EVENTO.endereco}</p>}
+            <p className="evento-endereco">{EVENTO.endereco}</p>
+            <p className="evento-data">{EVENTO.data}</p>
+            <p className="evento-hora">{EVENTO.recepcao}</p>
+            <p className="evento-hora">{EVENTO.entrega}</p>
           </div>
         </div>
         <main className="container">{children}</main>

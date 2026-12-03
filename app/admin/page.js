@@ -46,22 +46,22 @@ export default function Admin() {
     }
   }
 
-  async function mudar(cpf, status, obsAtual) {
+  async function mudar(chave, status, obsAtual) {
     let obs = obsAtual;
     if (status === "recusada") {
-      const el = document.getElementById(`obs-${cpf}`);
+      const el = document.getElementById(`obs-${chave}`);
       obs = el?.value ?? obsAtual;
     }
-    setBusy(cpf);
+    setBusy(chave);
     try {
       const r = await fetch("/api/admin/status", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-admin-key": senha },
-        body: JSON.stringify({ cpf, status, obs }),
+        body: JSON.stringify({ chave, status, obs }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.erro || "Falha ao salvar.");
-      setLista((l) => l.map((x) => (x.cpf === cpf ? { ...x, status, obs_fck: obs } : x)));
+      setLista((l) => l.map((x) => (x.chave === chave ? { ...x, status, obs_fck: obs } : x)));
     } catch (err) {
       setErro(err.message);
     } finally {
@@ -137,7 +137,7 @@ export default function Admin() {
       {visiveis.length === 0 && <section className="cartao"><p style={{ margin: 0 }}>Nenhuma reserva nesta situação.</p></section>}
 
       {visiveis.map((r) => (
-        <section className="cartao" key={r.cpf}>
+        <section className="cartao" key={r.chave}>
           <div className="acoes" style={{ justifyContent: "space-between" }}>
             <div>
               <div className="titulo" style={{ fontSize: 24, fontWeight: 700 }}>{r.associacao}</div>
@@ -168,18 +168,18 @@ export default function Admin() {
             </div>
           )}
           <div className="acoes">
-            <a className="botao sec" href={`/api/admin/comprovante?cpf=${r.cpf}&key=${encodeURIComponent(senha)}`} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>
+            <a className="botao sec" href={`/api/admin/comprovante?chave=${encodeURIComponent(r.chave)}&key=${encodeURIComponent(senha)}`} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>
               Ver comprovante
             </a>
-            <button className="botao" style={{ background: "var(--verde)" }} disabled={busy === r.cpf || r.status === "confirmada"} onClick={() => mudar(r.cpf, "confirmada", r.obs_fck)}>Confirmar pagamento</button>
-            <button className="botao sec" disabled={busy === r.cpf} onClick={() => mudar(r.cpf, "recusada", r.obs_fck)}>Recusar</button>
-            {r.status !== "pendente" && <button className="link" disabled={busy === r.cpf} onClick={() => mudar(r.cpf, "pendente", r.obs_fck)}>Voltar para análise</button>}
-            {r.status !== "cancelada" && <button className="link" disabled={busy === r.cpf} onClick={() => mudar(r.cpf, "cancelada", r.obs_fck)}>Cancelar reserva</button>}
+            <button className="botao" style={{ background: "var(--verde)" }} disabled={busy === r.chave || r.status === "confirmada"} onClick={() => mudar(r.chave, "confirmada", r.obs_fck)}>Confirmar pagamento</button>
+            <button className="botao sec" disabled={busy === r.chave} onClick={() => mudar(r.chave, "recusada", r.obs_fck)}>Recusar</button>
+            {r.status !== "pendente" && <button className="link" disabled={busy === r.chave} onClick={() => mudar(r.chave, "pendente", r.obs_fck)}>Voltar para análise</button>}
+            {r.status !== "cancelada" && <button className="link" disabled={busy === r.chave} onClick={() => mudar(r.chave, "cancelada", r.obs_fck)}>Cancelar reserva</button>}
           </div>
           <div className="campo">
-            <label htmlFor={`obs-${r.cpf}`}>Recado ao responsável (aparece para ele ao entrar com o CPF)</label>
-            <input id={`obs-${r.cpf}`} type="text" defaultValue={r.obs_fck || ""} placeholder="Ex.: valor pago não confere com o total" />
-            <button type="button" className="link" style={{ justifySelf: "start" }} onClick={() => mudar(r.cpf, r.status, document.getElementById(`obs-${r.cpf}`).value)}>Salvar recado</button>
+            <label htmlFor={`obs-${r.chave}`}>Recado ao responsável (aparece para ele ao entrar com o CPF)</label>
+            <input id={`obs-${r.chave}`} type="text" defaultValue={r.obs_fck || ""} placeholder="Ex.: valor pago não confere com o total" />
+            <button type="button" className="link" style={{ justifySelf: "start" }} onClick={() => mudar(r.chave, r.status, document.getElementById(`obs-${r.chave}`).value)}>Salvar recado</button>
           </div>
         </section>
       ))}

@@ -135,16 +135,49 @@ let contador = 0;
 const novaLinha = (p = {}) => ({ k: ++contador, div: p.div || "", mod: p.mod || "", id: p.id || "" });
 
 export default function Formulario() {
-  const [etapa, setEtapa] = useState("cpf"); // cpf | form | feito
+  const [etapa, setEtapa] = useState("cpf"); // cpf | lista | form | feito
+  const [reservaAtual, setReservaAtual] = useState(null); // null = nova reserva
   const [cpf, setCpf] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
-  const [info, setInfo] = useState(null); // {prazo, encerrado, reserva, tomados}
+  const [info, setInfo] = useState(null); // {professor, prazo, encerrado, reservas, tomados}
   const [f, setF] = useState(null);
   const [linhas, setLinhas] = useState([]);
   const [arquivo, setArquivo] = useState(null);
   const [salvo, setSalvo] = useState(null);
   const [progresso, setProgresso] = useState(null);
+
+  // Abre uma reserva existente ou, sem argumento, uma nova em branco (sem comprovante).
+  function abrirReserva(rv, dados = info) {
+    const contato = rv || dados.reservas[dados.reservas.length - 1];
+    setReservaAtual(rv);
+    setF({
+      responsavel_nome: contato?.responsavel_nome || dados.professor?.nome || "",
+      responsavel_telefone: contato?.responsavel_telefone || "",
+      responsavel_email: contato?.responsavel_email || "",
+      associacao: clubeDaAssociacao(dados.professor?.associacao),
+      qtd_0_5: rv?.qtd_0_5 ?? 0,
+      qtd_6_10: rv?.qtd_6_10 ?? 0,
+      qtd_11: rv?.qtd_11 ?? 0,
+      aceite: Boolean(rv),
+    });
+    setLinhas((rv?.premiados || []).map((p) => novaLinha(p)));
+    setArquivo(null);
+    setSalvo(null);
+    setErro("");
+    setEtapa("form");
+    window.scrollTo({ top: 0 });
+  }
+
+  function verLista() {
+    setErro("");
+    setEtapa("lista");
+    window.scrollTo({ top: 0 });
+  }
+
+  function sair() {
+    setEtapa("cpf"); setCpf(""); setInfo(null); setReservaAtual(null); setErro("");
+  }
 
   async function acessar(e) {
     e.preventDefault();
@@ -155,21 +188,10 @@ export default function Formulario() {
       const r = await fetch("/api/acesso", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cpf }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.erro || "Falha ao consultar.");
-      setInfo({ ...j, tomados: new Set(j.tomados || []) });
-      const rv = j.reserva;
-      setF({
-        responsavel_nome: rv?.responsavel_nome || j.professor?.nome || "",
-        responsavel_telefone: rv?.responsavel_telefone || "",
-        responsavel_email: rv?.responsavel_email || "",
-        associacao: clubeDaAssociacao(j.professor?.associacao),
-        qtd_0_5: rv?.qtd_0_5 ?? 0,
-        qtd_6_10: rv?.qtd_6_10 ?? 0,
-        qtd_11: rv?.qtd_11 ?? 0,
-        aceite: Boolean(rv),
-      });
-      setLinhas((rv?.premiados || []).map((p) => novaLinha(p)));
-      setArquivo(null);
-      setEtapa("form");
+      const dados = { ...j, reservas: j.reservas || [], tomados: new Set(j.tomados || []) };
+      setInfo(dados);
+      if (dados.reservas.length || dados.encerrado) setEtapa("lista");
+      else abrirReserva(null, dados);
     } catch (err) {
       setErro(err.message);
     } finally {
@@ -177,7 +199,15 @@ export default function Formulario() {
     }
   }
 
-  const reserva = info?.reserva;
+  const reserva = reservaAtual;
+  const reservas = info?.reservas || [];
+  const ativas = reservas.filter((r) => r.status !== "cancelada").length;
+  const numero = reserva ? reservas.findIndex((r) => r.chave === reserva.chave) + 1 : reservas.length + 1;
+  // Campeões indisponíveis: os de outros clubes/CPFs e os das minhas outras reservas ativas.
+  const tomados = new Set([
+    ...(info?.tomados || []),
+    ...reservas.filter((r) => r.chave !== reserva?.chave && r.status !== "cancelada").flatMap((r) => (r.premiados || []).map((p) => p.id)),
+  ]);
   const bloqueado = Boolean(info?.encerrado || reserva?.status === "confirmada");
   const total = f ? calcularTotal(f) : 0;
   const pessoas = f ? FAIXAS.reduce((s, x) => s + Number(f[x.chave] || 0), 0) : 0;
@@ -206,7 +236,7 @@ export default function Formulario() {
     setProgresso(0);
     const inicio = await fetch("/api/comprovante", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ cpf, nome: file.name, tipo: file.type, tamanho: file.size }),
+      body: JSON.stringify({ cpf, chave: reserva?.chave, nome: file.name, tipo: file.type, tamanho: file.size }),
     });
     const envio = await inicio.json().catch(() => ({}));
     if (!inicio.ok) throw new Error(envio.erro || "Não foi possível iniciar o envio do comprovante.");
@@ -214,6 +244,7 @@ export default function Formulario() {
       const fd = new FormData();
       fd.append("cpf", cpf);
       fd.append("token", envio.token);
+      if (reserva?.chave) fd.append("chave", reserva.chave);
       fd.append("parte", String(parte));
       fd.append("arquivo", file.slice(posicao, posicao + envio.parte_bytes), "parte");
       let resposta;
@@ -248,6 +279,7 @@ export default function Formulario() {
       const fd = new FormData();
       fd.append("dados", JSON.stringify({
         ...f, cpf,
+        chave: reserva?.chave,
         comprovante_token: token,
         qtd_0_5: Number(f.qtd_0_5), qtd_6_10: Number(f.qtd_6_10), qtd_11: Number(f.qtd_11),
         premiados: linhas.map((l) => l.id),
@@ -256,7 +288,13 @@ export default function Formulario() {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.erro || (r.status === 413 ? "Arquivo grande demais. Envie um comprovante menor." : "Falha ao salvar."));
       setSalvo(j.reserva);
-      setInfo((o) => ({ ...o, reserva: j.reserva }));
+      setReservaAtual(j.reserva);
+      setInfo((o) => ({
+        ...o,
+        reservas: o.reservas.some((x) => x.chave === j.reserva.chave)
+          ? o.reservas.map((x) => (x.chave === j.reserva.chave ? j.reserva : x))
+          : [...o.reservas, j.reserva],
+      }));
       setArquivo(null);
       setEtapa("feito");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -336,8 +374,46 @@ export default function Formulario() {
           <p><strong>Lembrete:</strong> cada troféu é entregue somente ao próprio atleta premiado, com documento de identificação com foto no dia do evento.</p>
         </div>
         <div className="acoes">
-          <button className="botao sec" onClick={() => setEtapa("form")}>Ver ou alterar a reserva</button>
-          <button className="link" onClick={() => { setEtapa("cpf"); setCpf(""); setInfo(null); }}>Sair</button>
+          <button className="botao" onClick={verLista}>Ver minhas reservas ({ativas})</button>
+          <button className="botao sec" onClick={() => abrirReserva(salvo)}>Ver ou alterar esta reserva</button>
+          <button className="link" onClick={sair}>Sair</button>
+        </div>
+      </section>
+    );
+  }
+
+  if (etapa === "lista") {
+    return (
+      <section className="cartao">
+        <h2>Minhas reservas</h2>
+        <div className="resumo-pessoas">
+          <span className="pilula ouro">{ativas} reserva(s) feita(s)</span>
+          <span className="pilula">{clubePadrao}</span>
+        </div>
+        <p className="subtitulo-etapa">
+          Para corrigir uma reserva já enviada, use “Ver ou alterar”. Faça uma nova reserva somente quando houver um novo pagamento, com o respectivo comprovante.
+        </p>
+        {info.encerrado && <div className="alerta erro">O prazo terminou em 10/12/2026. As reservas estão somente para consulta.</div>}
+        {reservas.length === 0 && <p style={{ margin: 0 }}>Nenhuma reserva feita.</p>}
+        {reservas.map((r, i) => (
+          <div className="reserva-item" key={r.chave}>
+            <div className="acoes" style={{ justifyContent: "space-between" }}>
+              <div>
+                <div className="rotulo">Reserva {i + 1} · {r.protocolo}</div>
+                <div className="ajuda">Enviada em {dataHora(r.criado_em)}</div>
+              </div>
+              <span className={`status ${r.status}`}>{ROTULO_STATUS[r.status] || r.status}</span>
+            </div>
+            <div className="resumo-pessoas">
+              <span className="pilula">{r.pessoas} pessoa(s)</span>
+              <span className="pilula">Total {brl(r.valor_total)}</span>
+            </div>
+            <div><button type="button" className="botao sec" onClick={() => abrirReserva(r)}>Ver ou alterar</button></div>
+          </div>
+        ))}
+        <div className="acoes">
+          {!info.encerrado && <button type="button" className="botao grande" onClick={() => abrirReserva(null)}>+ Nova reserva</button>}
+          <button type="button" className="link" onClick={sair}>Sair</button>
         </div>
       </section>
     );
@@ -345,6 +421,12 @@ export default function Formulario() {
 
   return (
     <form onSubmit={enviar} style={{ display: "grid", gap: 20 }}>
+      {reservas.length > 0 && (
+        <div className="acoes" style={{ justifyContent: "space-between" }}>
+          <span className="pilula ouro">{reserva ? `Reserva ${numero} de ${reservas.length}` : `Nova reserva (nº ${numero})`}</span>
+          <button type="button" className="link" onClick={verLista} disabled={carregando}>← Minhas reservas ({ativas})</button>
+        </div>
+      )}
       {reserva && (
         <div className="cartao">
           <div className="acoes" style={{ justifyContent: "space-between" }}>
@@ -396,8 +478,8 @@ export default function Formulario() {
       </section>
 
       <section className="cartao">
-        <h2><span className="passo">2</span>Lugares no jantar</h2>
-        <p className="intro">Informe quantas pessoas vão, incluindo os atletas premiados.</p>
+        <h2><span className="passo">2</span>Reservas</h2>
+        <p className="intro">Informe a quantidade de pessoas, incluindo os atletas premiados.</p>
         <div className="faixas">
           {FAIXAS.map((x) => (
             <div className="faixa" key={x.chave}>
@@ -422,20 +504,7 @@ export default function Formulario() {
       </section>
 
       <section className="cartao">
-        <h2><span className="passo">3</span>Dados para pagamento</h2>
-        <div className="pagamento">
-          <div className="rotulo">Dados para pagamento</div>
-          {PAGAMENTO ? (
-            <dl>{PAGAMENTO.map((p) => (<Fragment key={p.rotulo}><dt>{p.rotulo}</dt><dd>{p.valor}</dd></Fragment>))}</dl>
-          ) : (
-            <p style={{ margin: 0, color: "var(--cinza-600)" }}>Os dados de pagamento serão publicados aqui em breve.</p>
-          )}
-          <p style={{ margin: 0, fontSize: 14 }}>Pague <strong>{brl(total)}</strong> e anexe o comprovante até <strong>quinta-feira, 10/12/2026</strong>.</p>
-        </div>
-      </section>
-
-      <section className="cartao">
-        <h2><span className="passo">4</span>Atletas campeões do ranking</h2>
+        <h2><span className="passo">3</span>Atletas campeões do ranking</h2>
         <p className="subtitulo-etapa">Quem da reserva recebe o troféu.</p>
         <p className="intro">
           Relacione os atletas campeões do ranking que estarão presentes na reserva. Escolha o ranking e a modalidade para ver os campeões do seu clube.
@@ -443,7 +512,7 @@ export default function Formulario() {
         </p>
         {linhas.map((l, i) => (
           <LinhaPremiado key={l.k} n={i + 1} linha={l} bloqueado={bloqueado}
-            tomados={info.tomados} usadosAqui={usadosAqui} clubePadrao={clubePadrao}
+            tomados={tomados} usadosAqui={usadosAqui} clubePadrao={clubePadrao}
             onChange={(nl) => setLinhas((ls) => ls.map((x) => (x.k === l.k ? nl : x)))}
             onRemover={() => setLinhas((ls) => ls.filter((x) => x.k !== l.k))} />
         ))}
@@ -478,7 +547,16 @@ export default function Formulario() {
       </section>
 
       <section className="cartao comprovante-etapa">
-        <h2><span className="passo">5</span>Anexar comprovante de pagamento</h2>
+        <h2><span className="passo">4</span>Pagamento e comprovante</h2>
+        <div className="pagamento">
+          <div className="rotulo">Dados para pagamento</div>
+          {PAGAMENTO ? (
+            <dl>{PAGAMENTO.map((p) => (<Fragment key={p.rotulo}><dt>{p.rotulo}</dt><dd>{p.valor}</dd></Fragment>))}</dl>
+          ) : (
+            <p style={{ margin: 0, color: "var(--cinza-600)" }}>Os dados de pagamento serão publicados aqui em breve.</p>
+          )}
+          <p style={{ margin: 0, fontSize: 14 }}>Pague <strong>{brl(total)}</strong> e anexe o comprovante até <strong>quinta-feira, 10/12/2026</strong>.</p>
+        </div>
         <p className="comprovante-orientacao">
           Anexe <strong>um único arquivo</strong>. Se o pagamento foi feito em mais de uma transferência, reúna <strong>todos os comprovantes em um único PDF</strong> e anexe esse arquivo.
         </p>
@@ -511,7 +589,7 @@ export default function Formulario() {
             {carregando ? "Enviando…" : reserva ? "Salvar alterações" : "Enviar reserva"}
           </button>
         )}
-        <button type="button" className="link" onClick={() => { setEtapa("cpf"); setCpf(""); setInfo(null); setErro(""); }}>Sair</button>
+        <button type="button" className="link" onClick={sair}>Sair</button>
       </div>
     </form>
   );

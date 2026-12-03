@@ -18,7 +18,9 @@ export async function POST(req) {
     const cpf = soDigitos(inicio ? entrada.cpf : entrada.get("cpf"));
     if (!cpfValido(cpf)) return erro("CPF inválido.");
     if (!(await professorPorCpf(cpf))) return erro(MSG_ACESSO, 403);
-    const reserva = await lerReserva(cpf);
+    const chave = String((inicio ? entrada.chave : entrada.get("chave")) || "").slice(0, 80);
+    const reserva = chave ? await lerReserva(chave) : null;
+    if (reserva && reserva.cpf !== cpf) return erro("Reserva não encontrada.", 404);
     if (reserva?.status === "confirmada") return erro("A reserva já foi confirmada. Para alterar, entre em contato com a FCK.", 409);
 
     if (inicio) {

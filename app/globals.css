@@ -90,10 +90,12 @@ body.dark .tema .lua { display: none; }
 body.dark .intro-evento h1 { color: var(--fck-dark-accent, #8cdaa7); }
 .intro-evento .sub { margin: 12px 0 0; color: var(--text); font-size: clamp(17px, 2.1vw, 22px); font-weight: 600; letter-spacing: 0; }
 .intro-evento .sobre-reservas { margin: 10px 0 0; max-width: 640px; font-size: 15px; font-weight: 500; line-height: 1.6; }
-.evento-detalhes { margin-top: 22px; display: grid; gap: 5px; color: var(--text); font-size: 15px; font-weight: 500; }
-.intro-evento .local { margin: 0; font-weight: 700; }
-.evento-data, .evento-endereco { margin: 0; }
-.evento-endereco { font-size: 13px; }
+.evento-detalhes { margin-top: 22px; display: grid; gap: 4px; color: var(--text); text-transform: uppercase; }
+.evento-detalhes p { margin: 0; }
+.intro-evento .local { font: 800 clamp(23px, 3vw, 30px)/1.15 "Barlow Condensed", sans-serif; }
+.evento-endereco { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .03em; }
+.intro-evento .evento-data { margin-top: 14px; font-size: 15px; font-weight: 800; letter-spacing: .04em; }
+.evento-hora { font-size: 14px; font-weight: 600; letter-spacing: .04em; }
 
 main.container { padding-block: 16px 56px; display: grid; gap: 20px; }
 .rodape { text-align: center; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .14em; padding: 16px 16px 36px; border-top: 1px solid var(--line); }
@@ -256,3 +258,7 @@ th { font-size: 10px; font-weight: 800; letter-spacing: .14em; color: var(--mute
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) { .botao { transition: background .15s; } }
+
+/* Lista de reservas do professor */
+.reserva-item { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
+.comprovante-etapa .pagamento { border-color: var(--verde); }

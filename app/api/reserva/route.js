@@ -1,5 +1,6 @@
 import { soDigitos, cpfValido } from "@/lib/cpf";
-import { lerReserva, salvarReserva, salvarComprovante, todasReservas, apagar } from "@/lib/store";
+import { randomUUID } from "node:crypto";
+import { chaveDe, lerReserva, salvarReserva, salvarComprovante, todasReservas, apagar } from "@/lib/store";
 import { FAIXAS, MAX_POR_FAIXA, calcularTotal, prazoEncerrado, MSG_PRAZO } from "@/lib/evento";
 import { CAMPEAO_POR_ID, chavePessoa, chaveClube, clubeDaAssociacao } from "@/lib/campeoes";
 import { publica } from "@/lib/publica";
@@ -60,11 +61,16 @@ export async function POST(req) {
     if (pessoasPremiadas > pessoas)
       return erro(`Há ${pessoasPremiadas} atletas premiados, mas só ${pessoas} pessoa(s) na reserva. Aumente a quantidade de pessoas.`);
 
-    const atual = await lerReserva(cpf);
+    // Sem chave = nova reserva. Com chave = alteração de uma reserva do próprio CPF.
+    const pedida = texto(d.chave, 80);
+    const atual = pedida ? await lerReserva(pedida) : null;
+    if (pedida && atual?.cpf !== cpf) return erro("Reserva não encontrada.", 404);
+    const chave = pedida || `${cpf}-${randomUUID().slice(0, 8)}`;
     if (atual?.status === "confirmada")
       return erro("Esta reserva já foi confirmada pela FCK. Para alterar, fale com a Federação.", 409);
 
-    const outras = (await todasReservas()).filter((r) => r.cpf !== cpf && r.status !== "cancelada");
+    const demais = (await todasReservas()).filter((r) => chaveDe(r) !== chave);
+    const outras = demais.filter((r) => r.status !== "cancelada");
     for (const p of premiados) {
       const dono = outras.find((r) => (r.premiados || []).some((x) => x.id === p.id));
       if (dono)
@@ -77,6 +83,8 @@ export async function POST(req) {
       const envio = lerEnvio(d.comprovante_token, cpf);
       if (!envio || !(await envioCompleto(envio)))
         return erro("O envio do comprovante está incompleto ou expirou. Selecione o arquivo e envie novamente.");
+      if (demais.some((r) => r.comprovante?.id === envio.id))
+        return erro("Este comprovante já pertence a outra reserva sua. Confira em \"Minhas reservas\" antes de enviar de novo.", 409);
       comprovante = { id: envio.id, nome: envio.nome, tipo: envio.tipo, enviado_em: new Date().toISOString() };
     } else if (temArquivo) {
       const ext = TIPOS[arquivo.type];
@@ -90,6 +98,7 @@ export async function POST(req) {
     const agora = new Date().toISOString();
     const reserva = {
       cpf,
+      chave,
       protocolo: atual?.protocolo || `BNK-${cpf.slice(-4)}${Date.now().toString(36).slice(-4).toUpperCase()}`,
       criado_em: atual?.criado_em || agora,
       atualizado_em: agora,

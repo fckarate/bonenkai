@@ -334,7 +334,7 @@ function Avisos() {
 let contador = 0;
 const novaLinha = (p = {}) => ({ k: ++contador, div: p.div || "", mod: p.mod || "", id: p.id || "" });
 
-export default function Formulario() {
+export default function Formulario({ encerradoInicial = false }) {
   const [etapa, setEtapa] = useState("cpf"); // cpf | lista | form | feito
   useEffect(() => {
     document.body.classList.toggle("interna", etapa !== "cpf");
@@ -556,6 +556,12 @@ export default function Formulario() {
   if (etapa === "cpf") {
     return (
       <div className="landing">
+        {encerradoInicial && (
+          <div className="faixa-enc" role="alert">
+            <b>🔒 Reservas encerradas</b>
+            <span>O prazo terminou em 10/12/2026, às 18h. Não é mais possível reservar nem editar reservas.</span>
+          </div>
+        )}
         <section className="hero" aria-labelledby="titulo-evento">
           <div className="hero-fundo" aria-hidden="true" />
           <div className="hero-conteudo">
@@ -614,6 +620,19 @@ export default function Formulario() {
           </div>
 
           <aside className="landing-lado">
+            {encerradoInicial ? (
+              <div className="acesso-cartao acesso-off">
+                <span className="prazo-pill prazo-off">🔒 Reservas encerradas</span>
+                <h2>Acesso por CPF</h2>
+                <p className="acesso-sub">Desativado. Não aceita mais reservas nem edições.</p>
+                <label className="acesso-label" htmlFor="cpf-off">CPF do professor</label>
+                <div className="cpf-linha">
+                  <input id="cpf-off" type="text" placeholder="000.000.000-00" disabled />
+                  <button type="button" className="botao" disabled>Entrar</button>
+                </div>
+                <p className="acesso-contato">Dúvidas? Fale com a FCK pelo <a href="mailto:fckarateoficial@gmail.com">fckarateoficial@gmail.com</a>.</p>
+              </div>
+            ) : (
             <form className="acesso-cartao" onSubmit={acessar}>
               <span className="prazo-pill">⏳ Reservas até 10/12/2026, 18h</span>
               <h2>Faça sua reserva</h2>
@@ -630,6 +649,7 @@ export default function Formulario() {
               {erro && <div className="alerta erro" role="alert">{erro}</div>}
               <p className="acesso-contato">CPF não cadastrado? Fale com a FCK pelo <a href="mailto:fckarateoficial@gmail.com">fckarateoficial@gmail.com</a>.</p>
             </form>
+            )}
           </aside>
         </div>
       </div>

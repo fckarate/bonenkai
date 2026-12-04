@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { brl, rotuloDivisao } from "@/lib/evento";
 import { formatarCpf } from "@/lib/cpf";
+import { contarTrofeus, trofeusDe } from "@/lib/campeoes";
 
 const STATUS = [
   ["pendente", "Em análise"],
@@ -106,7 +107,7 @@ export default function Admin() {
       reservas: ativas.length, confirmadas: conf.length,
       pendentes: ativas.filter((r) => r.status === "pendente").length,
       pessoas: s("pessoas"), q05: s("qtd_0_5"), q610: s("qtd_6_10"), q11: s("qtd_11"),
-      premiados: s("pessoas_premiadas"), trofeus: ativas.reduce((a, r) => a + (r.premiados?.length || 0), 0), valor: s("valor_total"), valorConf: s("valor_total", conf),
+      premiados: s("pessoas_premiadas"), trofeus: ativas.reduce((a, r) => a + contarTrofeus(r.premiados), 0), valor: s("valor_total"), valorConf: s("valor_total", conf),
     };
   }, [ativas]);
   const visiveis = (lista || []).filter((r) => filtro === "todas" || r.status === filtro);
@@ -119,8 +120,8 @@ export default function Admin() {
   }
   function exportarPremiados() {
     baixar("bonenkai-2026-premiados.csv", csv([
-      ["Atleta", "Ranking", "Modalidade", "Código", "Categoria", "Associação (ranking)", "Escola", "Reserva", "Situação", "Responsável", "Telefone"],
-      ...ativas.flatMap((r) => (r.premiados || []).map((c) => [c.name, rotuloDivisao(c.div), c.mod, c.code, c.cat, c.assoc, c.school || "", r.protocolo, rotStatus[r.status], r.responsavel_nome, r.responsavel_telefone])),
+      ["Atleta", "Ranking", "Modalidade", "Código", "Categoria", "Associação (ranking)", "Escola", "Reserva", "Situação", "Responsável", "Telefone", "Troféus"],
+      ...ativas.flatMap((r) => (r.premiados || []).map((c) => [c.name, rotuloDivisao(c.div), c.mod, c.code, c.cat, c.assoc, c.school || "", r.protocolo, rotStatus[r.status], r.responsavel_nome, r.responsavel_telefone, trofeusDe(c)])),
     ]));
   }
 
@@ -218,7 +219,7 @@ export default function Admin() {
             <span className="pilula">0-5: {r.qtd_0_5}</span>
             <span className="pilula">6-10: {r.qtd_6_10}</span>
             <span className="pilula">11+: {r.qtd_11}</span>
-            <span className="pilula">{r.pessoas} pessoas · {r.premiados?.length || 0} troféus · {r.pessoas_premiadas} atletas premiados · {r.acompanhantes} acompanhantes</span>
+            <span className="pilula">{r.pessoas} pessoas · {contarTrofeus(r.premiados)} troféus · {r.pessoas_premiadas} atletas premiados · {r.acompanhantes} acompanhantes</span>
             <span className="pilula" style={{ background: "var(--preto)", color: "#fff", borderColor: "var(--preto)" }}>{brl(r.valor_total)}</span>
           </div>
           {r.premiados?.length > 0 && (

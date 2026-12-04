@@ -6,7 +6,7 @@ import {
   EVENTO, FAIXAS, MAX_POR_FAIXA, PAGAMENTO, DIVISOES, MODALIDADES,
   calcularTotal, brl, rotuloDivisao,
 } from "@/lib/evento";
-import { CAMPEOES, CAMPEAO_POR_ID, chavePessoa, chaveClube, clubeDaAssociacao } from "@/lib/campeoes";
+import { CAMPEOES, CAMPEAO_POR_ID, chavePessoa, chaveClube, clubeDaAssociacao, contarTrofeus } from "@/lib/campeoes";
 import { MAX_COMPROVANTE_MB, MAX_COMPROVANTE_BYTES } from "@/lib/comprovante-regras";
 import "./premiados.css";
 
@@ -123,7 +123,7 @@ function SelecaoCampeoes({ linhas, setLinhas, bloqueado, clubePadrao, ocupadoPor
     <div className="selecao">
       <div className="abas" role="tablist" aria-label="Ranking">
         {divisoes.map((d) => {
-          const n = selecionados.filter((c) => c.div === d.chave).length;
+          const n = contarTrofeus(selecionados.filter((c) => c.div === d.chave));
           return (
             <button key={d.chave} type="button" role="tab" aria-selected={divAtual === d.chave}
               className={divAtual === d.chave ? "aba ativa" : "aba"} onClick={() => setAba(d.chave)}>
@@ -155,7 +155,7 @@ function SelecaoCampeoes({ linhas, setLinhas, bloqueado, clubePadrao, ocupadoPor
                   <label key={c.id} className={`titulo ${marcado ? "marcado" : ""} ${onde ? "ocupado" : ""}`}>
                     <input type="checkbox" checked={marcado} disabled={bloqueado || (Boolean(onde) && !marcado)} onChange={() => alternar(c)} />
                     <span>
-                      <b>{c.mod}</b> · {c.cat}
+                      <b>{c.mod}</b> · {c.cat}{c.mod === "Kata Equipe" ? " · 4 troféus" : ""}
                       <small>Cód. {c.code}{c.school ? ` · Escola: ${c.school}` : ""}</small>
                       {onde && !marcado && <em>Troféu já reservado em outra reserva</em>}
                       {outra && <em>{outra}</em>}
@@ -169,18 +169,18 @@ function SelecaoCampeoes({ linhas, setLinhas, bloqueado, clubePadrao, ocupadoPor
       </div>
       {selecionados.length > 0 && (
         <div className="escolhidos conferencia">
-          <h3>Confira os atletas marcados ({selecionados.length} {selecionados.length === 1 ? "troféu" : "troféus"})</h3>
+          <h3>Confira os atletas marcados ({contarTrofeus(selecionados)} {contarTrofeus(selecionados) === 1 ? "troféu" : "troféus"})</h3>
           <p>Veja se todos os que estarão presentes estão aqui, separados por ranking.</p>
           {DIVISOES.map((d) => {
             const lista = selecionados.filter((c) => c.div === d.chave).sort((x, y) => x.name.localeCompare(y.name, "pt-BR") || ordemMod(x.mod) - ordemMod(y.mod));
             if (!lista.length) return null;
             return (
               <div className="conf-grupo" key={d.chave}>
-                <h4>{d.rotulo} <span>{lista.length}</span></h4>
+                <h4>{d.rotulo} <span>{contarTrofeus(lista)}</span></h4>
                 <ul>
                   {lista.map((c) => (
                     <li key={c.id}>
-                      <span><b>{c.name}</b> · {c.mod}<small>{c.cat}</small></span>
+                      <span><b>{c.name}</b> · {c.mod}{c.mod === "Kata Equipe" ? " · 4 troféus" : ""}<small>{c.cat}</small></span>
                       {!bloqueado && <button type="button" className="link" onClick={() => alternar(c)}>Remover</button>}
                     </li>
                   ))}
@@ -363,7 +363,7 @@ function Avisos() {
         <li><span aria-hidden="true">👥</span><p><b>Todos os presentes entram na reserva</b>, independente da idade. Crianças de 0 a 5 anos não pagam, mas precisam constar.</p></li>
         <li><span aria-hidden="true">🧾</span><p><b>O comprovante de pagamento é obrigatório.</b> Sem anexar o comprovante, a reserva não é concluída.</p></li>
         <li><span aria-hidden="true">⏰</span><p><b>Após o prazo final (10/12/2026, às 18h), o sistema fecha.</b> Depois dessa data não será mais possível fazer reservas.</p></li>
-        <li><span aria-hidden="true">🏆</span><p><b>Indique todos os atletas campeões</b> nas suas respectivas categorias, um a um, título por título. Cada título conta como um troféu, então não deixe nenhum de fora.</p></li>
+        <li><span aria-hidden="true">🏆</span><p><b>Indique todos os atletas campeões</b> nas suas respectivas categorias, um a um, título por título. Cada título individual conta como um troféu e cada Kata Equipe conta como 4, então não deixe nenhum de fora.</p></li>
       </ul>
     </section>
   );
@@ -532,7 +532,7 @@ export default function Formulario({ encerradoInicial = false }) {
   const pessoas = f ? FAIXAS.reduce((s, x) => s + Number(f[x.chave] || 0), 0) : 0;
   const selecionados = linhas.map((l) => CAMPEAO_POR_ID[l.id]).filter(Boolean);
   const clubePadrao = clubeDaAssociacao(info?.professor?.associacao);
-  const trofeus = selecionados.length;
+  const trofeus = contarTrofeus(selecionados);
   const doJantar = selecionados.filter((c) => !outraCategoria(c));
   const pessoasPremiadas = new Set(doJantar.map(chavePessoa).filter(Boolean)).size;
   const equipes = selecionados.filter((c) => c.mod === "Kata Equipe").length;
@@ -812,23 +812,23 @@ export default function Formulario({ encerradoInicial = false }) {
             </li>
           </ul>
           <p className="resumo-extra">
-            {salvo.premiados?.length || 0} troféu(s) · {salvo.pessoas_premiadas} atleta(s) premiado(s) · {salvo.acompanhantes} acompanhante(s)
+            {contarTrofeus(salvo.premiados)} troféu(s) · {salvo.pessoas_premiadas} atleta(s) premiado(s) · {salvo.acompanhantes} acompanhante(s)
           </p>
         </div>
         {salvo.premiados?.length > 0 && (
           <div className="premiados-final">
-            <h3>Atletas campeões do ranking com premiação ({salvo.premiados.length} {salvo.premiados.length === 1 ? "troféu" : "troféus"})</h3>
+            <h3>Atletas campeões do ranking com premiação ({contarTrofeus(salvo.premiados)} {contarTrofeus(salvo.premiados) === 1 ? "troféu" : "troféus"})</h3>
             {DIVISOES.map((d) => {
               const lista = salvo.premiados.filter((c) => c.div === d.chave);
               if (!lista.length) return null;
               return (
                 <div className="grupo-premiados" key={d.chave}>
-                  <h4><span>{d.rotulo}</span><span>{lista.length}</span></h4>
+                  <h4><span>{d.rotulo}</span><span>{contarTrofeus(lista)}</span></h4>
                   <ul>
                     {lista.map((c) => (
                       <li key={c.id}>
                         <b>{c.name}</b>
-                        <span>{c.mod} · {c.cat}{c.school ? ` · Escola: ${c.school}` : ""}</span>
+                        <span>{c.mod} · {c.cat}{c.school ? ` · Escola: ${c.school}` : ""}{c.mod === "Kata Equipe" ? " · 4 troféus" : ""}</span>
                       </li>
                     ))}
                   </ul>
@@ -878,7 +878,7 @@ export default function Formulario({ encerradoInicial = false }) {
             </div>
             <div className="resumo-pessoas">
               <span className="pilula">{r.pessoas} pessoa(s)</span>
-              <span className="pilula ouro">{r.premiados?.length || 0} troféu(s)</span>
+              <span className="pilula ouro">{contarTrofeus(r.premiados)} troféu(s)</span>
               <span className="pilula">Total {brl(r.valor_total)}</span>
             </div>
             <Rastreio reserva={r} />
@@ -1016,7 +1016,7 @@ export default function Formulario({ encerradoInicial = false }) {
           ? "Há mais atletas premiados do que pessoas nesta reserva. Para incluir mais pessoas, faça uma nova reserva."
           : "Há mais atletas premiados do que pessoas na reserva. Aumente as quantidades no passo 2."}</div>}
         <p style={{ margin: 0, fontSize: 13, color: "var(--cinza-600)" }}>
-          Cada título marcado vale um troféu. O atleta com mais de um troféu ocupa um só lugar no jantar. Troféu de Kata Equipe é recebido por um atleta da equipe presente na reserva.
+          Cada título individual vale um troféu e cada Kata Equipe vale 4 troféus. O atleta com mais de um troféu ocupa um só lugar no jantar. Os troféus de Kata Equipe são recebidos por atletas da equipe presentes na reserva.
         </p>
         <div className="aviso-id">
           <p>

@@ -74,7 +74,7 @@ function FichaCampeao({ c }) {
   );
 }
 
-function SelecaoCampeoes({ linhas, setLinhas, bloqueado, clubePadrao, ocupadoPor, outraCategoria }) {
+function SelecaoCampeoes({ linhas, setLinhas, bloqueado, clubePadrao, ocupadoPor, reservadoPor, outraCategoria }) {
   const [aba, setAba] = useState("");
   const [busca, setBusca] = useState("");
   const doClube = useMemo(
@@ -157,7 +157,7 @@ function SelecaoCampeoes({ linhas, setLinhas, bloqueado, clubePadrao, ocupadoPor
                     <span>
                       <b>{c.mod}</b> · {c.cat}{c.mod === "Kata Equipe" ? " · 4 troféus" : ""}
                       <small>Cód. {c.code}{c.school ? ` · Escola: ${c.school}` : ""}</small>
-                      {onde && !marcado && <em>Troféu já reservado em outra reserva</em>}
+                      {onde && !marcado && <em>{reservadoPor(c) ? `Já reservado por ${reservadoPor(c)}` : "Troféu já reservado em outra reserva"}</em>}
                       {outra && <em>{outra}</em>}
                     </span>
                   </label>
@@ -511,9 +511,14 @@ export default function Formulario({ encerradoInicial = false }) {
   function ocupadoPor(c) {
     const r = outrasMinhas.find((x) => (x.premiados || []).some((p) => p.id === c.id));
     if (r) return `(${c.mod}) já está na sua Reserva ${r.n} (${r.protocolo}). O mesmo troféu não pode ser incluído de novo.`;
-    if ((info?.tomados || []).some((p) => p.id === c.id))
-      return `(${c.mod}) já foi incluído em outra reserva. Fale com a FCK se houver engano.`;
+    const t = (info?.tomados || []).find((p) => p.id === c.id);
+    if (t) return `(${c.mod}) já foi reservado por ${t.por || "outro responsável"}. Fale com a FCK se houver engano.`;
     return "";
+  }
+
+  // Nome do outro professor do clube que já reservou este troféu.
+  function reservadoPor(c) {
+    return (info?.tomados || []).find((p) => p.id === c.id)?.por || "";
   }
 
   // Mesmo atleta, outra categoria, em reserva diferente: é mais um troféu, sem novo lugar.
@@ -1004,7 +1009,7 @@ export default function Formulario({ encerradoInicial = false }) {
           <p><b>Marque somente os atletas que estarão presentes no Bonenkai.</b> Quem não vai comparecer não deve ser marcado.</p>
         </div>
         <SelecaoCampeoes linhas={linhas} setLinhas={setLinhas} bloqueado={premiadosBloqueados}
-          clubePadrao={clubePadrao} ocupadoPor={ocupadoPor} outraCategoria={outraCategoria} />
+          clubePadrao={clubePadrao} ocupadoPor={ocupadoPor} reservadoPor={reservadoPor} outraCategoria={outraCategoria} />
         <div className="resumo-pessoas">
           <span className="pilula">{pessoas} pessoa(s) reservadas</span>
           <span className="pilula ouro">{trofeus} troféu(s)</span>

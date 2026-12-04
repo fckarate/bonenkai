@@ -9,3 +9,4 @@ Formulário público de reservas do Bonenkai 2026 (jantar dançante e Troféu M�
 - Painel da FCK: `/admin`.
 - Consulta pública de reservas dos campeões (sem CPF): `/verificar`.
 - `npm install && npm run dev`
+- Acesso por CPF: tabela `professores` (compartilhada com outro sistema) ou `bonenkai_acessos` (liberados só para as reservas; colunas cpf, nome, associacao). Nunca coloque CPFs no repositório.

@@ -3,6 +3,7 @@ import { todasReservas } from "@/lib/store";
 import { publica } from "@/lib/publica";
 import { prazoFinal, prazoEncerrado } from "@/lib/evento";
 import { professorPorCpf, MSG_ACESSO } from "@/lib/professores";
+import { chaveClube } from "@/lib/campeoes";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +19,11 @@ export async function POST(req) {
     const minhas = todas.filter((r) => r.cpf === cpf).sort((a, b) => (a.criado_em < b.criado_em ? -1 : 1));
     const tomados = todas
       .filter((r) => r.cpf !== cpf && r.status !== "cancelada")
-      .flatMap((r) => (r.premiados || []).map(({ id, name, mod }) => ({ id, name, mod })));
+      // O nome de quem reservou só aparece para professores do mesmo clube.
+      .flatMap((r) => {
+        const por = chaveClube(r.associacao) === chaveClube(professor.associacao) ? r.responsavel_nome : "";
+        return (r.premiados || []).map(({ id, name, mod }) => ({ id, name, mod, por }));
+      });
     return Response.json({
       professor,
       prazo: prazoFinal().toISOString(),

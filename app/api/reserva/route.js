@@ -98,7 +98,7 @@ export async function POST(req) {
       if (!dono) continue;
       if (dono.cpf === cpf)
         return erro(`${p.name} (${p.mod}, cód. ${p.code}) já está na sua Reserva ${minhas.indexOf(dono) + 1} (${dono.protocolo}). O mesmo troféu não pode ser incluído de novo.`, 409);
-      return erro(`${p.name} (cód. ${p.code}) já foi incluído em outra reserva (${dono.associacao}). Fale com a FCK se houver engano.`, 409);
+      return erro(`${p.name} (${p.mod}, cód. ${p.code}) já foi reservado por ${chaveClube(dono.associacao) === chaveClube(associacao) ? dono.responsavel_nome : dono.associacao}. Fale com a FCK se houver engano.`, 409);
     }
 
     // Quem já tem lugar em uma reserva anterior do professor não ocupa outro nesta.
